@@ -30,6 +30,9 @@ Brain trading · 출처와 라이선스
   JP모건 마켓 신입 과정, 포인트72 아카데미의 공개 안내. 밀레니엄의 손실 한도는 언론 보도.
 
 함께 넣은 프로그램
+  three.js 0.188.0 (MIT): 실전 매매 화면의 3D 사무실. 라이선스 전문은 web/office/vendor/THREE-LICENSE
+  초파리 뇌: Janelia FlyEM, Male CNS v1.0 (CC BY 4.0, https://male-cns.janelia.org). 신경의 가지와 구역 모델을 가볍게 솎아 씀
+  인물: Microsoft Rocketbox (MIT). 앉은 자세로 굽고 그림을 줄여 씀. 라이선스 전문은 web/office/people/LICENSE
   Python 3.14 (PSF License), NumPy (BSD), Polars (MIT), certifi (MPL 2.0)
   라이선스 전문은 python/lib/python3.14 안의 각 폴더에 있습니다.
 

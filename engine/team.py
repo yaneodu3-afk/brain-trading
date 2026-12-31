@@ -1,4 +1,4 @@
-"""Eight flies, one decision. Every seat sees something different; the last one weighs the others.
+"""Sixteen flies, one decision. Every seat sees something different; the last one weighs the others.
 
 Arithmetic only: no network, no account, no order. The recruiting office (recruit.py) and the real-money book use the same functions, so what
 was examined is what trades.
@@ -9,20 +9,44 @@ from . import flies
 from .experiment import signal
 
 HIDDEN = 8
-# key, the name on the desk, what it does, what it can really see
-SEATS = (
-    ('pick', '루미', '후보 선정', ('5일 강세 순위', '20일 강세 순위', '60일 강세 순위', '거래량 급증 순위', '고점 근접 순위', '흔들림 순위')),
-    ('macro', '모카', '거시경제', ('S&P 500 20일', 'S&P 500 60일', '미국 장기 국채', '회사채와 국채 차이', '비트코인 20일', '비트코인 60일', '오르는 자산 비율', '시장 흔들림', '코인인가', '채권인가')),
-    ('filings', '피코', '공시·재무', ('내부자 매수', '내부자 매도', '내부자 여러 명 매수')),
-    ('chart', '미로', '차트 지표', ('1일 등락', '5일 등락', '20일 등락', '60일 등락', 'RSI', '20일선과 거리', '60일선과 거리', '20일선과 60일선', '거래량', '20일 고점과 거리', '20일 저점과 거리', '흔들림 변화')),
-    ('risk', '코코', '뉴스 위험', ('5일 안 가장 큰 급락', '60일 고점에서 떨어진 폭', '하락일 거래량', '연속 하락', '오늘 떨어진 자산 비율', '흔들림 급증')),
-    ('rules', '로이', '투자 원칙', ('갖고 있는가', '산 뒤 손익', '산 뒤 지난 날', '산 뒤 고점에서 떨어진 폭', '흔들림')),
-    ('study', '노바', '논문·기술', ('이동평균 교차', 'MACD 전환', 'RSI 과매도', '누적 거래량', '전고점 돌파', '거래량 동반 돌파', '지지선 반등', '스토캐스틱', '예측 모델 5일', '예측 모델 확신')),
-    ('judge', '두리', '매매 판단', ('루미의 의견', '모카의 의견', '피코의 의견', '미로의 의견', '코코의 의견', '로이의 의견', '노바의 의견', '갖고 있는가', '산 뒤 손익')),
-)
-KEYS = [s[0] for s in SEATS]
-WIDTH = {s[0]: len(s[3]) for s in SEATS}
-RULES, JUDGE = KEYS.index('rules'), KEYS.index('judge')
+# What can be seen at all, by subject. A seat looks at a few columns of one subject.
+VIEW = dict(
+    pick=('5일 강세 순위', '20일 강세 순위', '60일 강세 순위', '거래량 급증 순위', '고점 근접 순위', '흔들림 순위'),
+    macro=('S&P 500 20일', 'S&P 500 60일', '미국 장기 국채', '회사채와 국채 차이', '비트코인 20일', '비트코인 60일', '오르는 자산 비율', '시장 흔들림', '코인인가', '채권인가'),
+    filings=('내부자 매수', '내부자 매도', '내부자 여러 명 매수'),
+    chart=('1일 등락', '5일 등락', '20일 등락', '60일 등락', 'RSI', '20일선과 거리', '60일선과 거리', '20일선과 60일선', '거래량', '20일 고점과 거리', '20일 저점과 거리', '흔들림 변화'),
+    risk=('5일 안 가장 큰 급락', '60일 고점에서 떨어진 폭', '하락일 거래량', '연속 하락', '오늘 떨어진 자산 비율', '흔들림 급증'),
+    rules=('갖고 있는가', '산 뒤 손익', '산 뒤 지난 날', '산 뒤 고점에서 떨어진 폭', '흔들림'),
+    study=('이동평균 교차', 'MACD 전환', 'RSI 과매도', '누적 거래량', '전고점 돌파', '거래량 동반 돌파', '지지선 반등', '스토캐스틱', '예측 모델 5일', '예측 모델 확신'))
+# key, the name on the desk, what it does, subject, columns
+DESKS = (
+    ('pick', '루미', '강세 순위', 'pick', (0, 1, 2)), ('flow', '누리', '거래 순위', 'pick', (3, 4, 5)),
+    ('macro', '모카', '주식·금리', 'macro', (0, 1, 2, 3)), ('crypto', '보리', '코인 시장', 'macro', (4, 5, 6, 7, 8, 9)),
+    ('filings', '피코', '내부자 공시', 'filings', (0, 1, 2)),
+    ('chart', '미로', '추세', 'chart', (0, 1, 2, 3, 5, 6, 7)), ('swing', '하루', '과열·되돌림', 'chart', (4, 8, 9, 10, 11)),
+    ('risk', '코코', '급락 감시', 'risk', (0, 1, 5)), ('slump', '소라', '하락 지속', 'risk', (2, 3, 4)),
+    ('rules', '로이', '보유 기간', 'rules', (0, 1, 2, 4)), ('stop', '단비', '손절·익절', 'rules', (0, 1, 3, 4)),
+    ('study', '노바', '추세 규칙', 'study', (0, 1, 3)), ('break', '마루', '돌파 규칙', 'study', (4, 5, 6)), ('bounce', '새벽', '반등 규칙', 'study', (2, 7)),
+    ('forecast', '아라', '예측 모델', 'study', (8, 9)))
+
+
+def lay(desks, grouped):
+    """Derive everything that depends on the table of desks. The last fly hears one voice per subject, or every desk on its own."""
+    global SEATS, KEYS, WIDTH, SUBJECT, COLS, STATE, JUDGE, MIX, SUBJECTS
+    SUBJECTS = list(dict.fromkeys(d[3] for d in desks))
+    heard = [(d[2], d[0]) for d in desks] if not grouped else [(SUBJECT_NAME[s], s) for s in SUBJECTS]
+    SEATS = tuple((k, n, r, tuple(VIEW[s][c] for c in cols)) for k, n, r, s, cols in desks)+(('judge', '두리', '매매 판단', (*(h[0]+' 의견' for h in heard), '갖고 있는가', '산 뒤 손익')),)
+    KEYS = [s[0] for s in SEATS]
+    WIDTH = {s[0]: len(s[3]) for s in SEATS}
+    SUBJECT, COLS = {d[0]: d[3] for d in desks}, {d[0]: list(d[4]) for d in desks}
+    STATE = [d[0] for d in desks if d[3] == 'rules']          # these need to know what is held
+    JUDGE = KEYS.index('judge')
+    MIX = np.eye(len(desks)) if not grouped else np.array([[float(d[3] == s) for s in SUBJECTS] for d in desks])
+    MIX = MIX/MIX.sum(0)
+
+
+SUBJECT_NAME = dict(pick='후보 선정', macro='거시경제', filings='공시', chart='차트', risk='위험', rules='투자 원칙', study='논문·기술')
+lay(DESKS, False)          # every desk is heard on its own: on four past stretches this did better than one voice per subject
 LAB = (('ma', (20, 50)), ('macd', (12, 26, 9)), ('rsi', (14, 30, 70)), ('obv', (20,)), ('breakout', (20, 10)), ('volbreak', (20, 150, 10)),
        ('support', (20, 2)), ('stoch', (14, 3, 20, 80)))
 BUY, SELL = .55, .45
@@ -131,7 +155,12 @@ def senses(g, items, filings=None, forecast=None):
         study[:, j] = np.where(seen[:, None], lab[src], 0)
     risk[:, :, 4] = np.where(ok, (falling*2-1)[:, None], 0)
     out.update(filings=file, risk=risk, study=study)
-    return out
+    return desks(out)
+
+
+def desks(view):
+    """The columns every seat really gets."""
+    return dict({k: view[SUBJECT[k]][..., COLS[k]] for k in KEYS[:-1] if k not in STATE}, lab=view['study'][..., :8])       # lab: how the textbook rules stand, for the lessons
 
 
 def hide(x, off):
@@ -146,14 +175,14 @@ def opinions(key, w, sense, config):
     x = hide(sense[key], config[key]['off'])
     t, a, n = x.shape
     out = net(w, x.reshape(-1, n)).reshape(len(w), t, a).astype(np.float32)
-    if key == 'filings':
+    if SUBJECT[key] == 'filings':
         out *= np.abs(x).sum(2) > 0
     return out
 
 
 def book(team, sense, config):
     """Opinions of the flies that sit now, one per signal seat."""
-    return {k: opinions(k, team[k][None], sense, config) for k in KEYS if k in team and k not in ('rules', 'judge')}
+    return {k: opinions(k, team[k][None], sense, config) for k in KEYS[:-1] if k in team and k not in STATE}
 
 
 def state(held, now, entry, since, peak, t, wobble):
@@ -163,22 +192,23 @@ def state(held, now, entry, since, peak, t, wobble):
 
 
 def weigh(says, me, judge, config):
-    """says: (flies, assets, 7) opinions, already 0 for an empty seat. Returns the chance that the team wants to own each thing."""
+    """says: (flies, assets, seats) opinions, already 0 for an empty seat. Returns the chance that the team wants to own each thing."""
     loud = np.array([config[k]['voice']/100*config[k]['on'] for k in KEYS[:-1]])
     says = says*loud
     if judge is not None and config['judge']['on']:
-        x = np.concatenate([says, me[..., :2]], -1)
+        x = np.concatenate([says@MIX, me[..., :2]], -1)
         return .5+.5*net(judge, hide(x, config['judge']['off']))
     # Without the last fly the others simply count votes.
     speak = np.maximum((np.abs(says) > 1e-9).sum(-1), 1)
     return .5+.5*np.tanh(1.5*says.sum(-1)/speak)
 
 
-def simulate(g, start, stop, votes, config, picks=None, rules=None, judge=None, mask=None, columns=None, detail=False):
+def simulate(g, start, stop, votes, config, picks=None, rules=None, judge=None, mask=None, columns=None, detail=False, carry=None):
     """Play many teams at once, closing price by closing price. Same costs, slots and waiting as flies.simulate.
 
-    votes: {seat: (choices, days, assets)}; picks: (teams, 8) which choice sits on each seat, -1 for nobody.
-    rules, judge: (choices, size) weights for the two seats that need to know what is held. mask: (teams, 8) 1 where the seat takes part.
+    votes: {seat: (choices, days, assets)}; picks: (teams, seats) which choice sits on each seat, -1 for nobody.
+    rules: {seat: (choices, size)} for the seats that need to know what is held, judge: (choices, size). mask: (teams, seats) 1 where the seat takes part.
+    carry: what one team held at the close of `start`, to go on from there.
     """
     f = len(picks)
     col = np.arange(len(g['keys'])) if columns is None else np.asarray(columns)
@@ -187,6 +217,8 @@ def simulate(g, start, stop, votes, config, picks=None, rules=None, judge=None, 
     wobble = g['x'][:, col, 11]
     zero = np.zeros((f, a))
     held, entry, since, peak, chance, want = zero.copy(), zero+1, zero.copy(), zero+1, zero.copy(), zero.copy()
+    if carry:
+        held, entry, since, peak = (carry[k][None].astype(float).copy() for k in ('held', 'entry', 'since', 'peak'))
     daily, trades, fed = np.zeros((stop-start, f)), np.zeros(f, int), np.zeros((f, 4))
     pay = g.get('pay')
     own = np.zeros((stop-start, f, a), bool) if detail else None
@@ -195,8 +227,8 @@ def simulate(g, start, stop, votes, config, picks=None, rules=None, judge=None, 
     seated = (picks >= 0) & on & (True if mask is None else mask.astype(bool))
     slot = flies.SLOT
     signal_seats = [(i, k) for i, k in enumerate(KEYS) if k in votes and seated[:, i].any()]
-    who = {i: np.maximum(picks[:, i], 0) for i in range(8)}
-    with_rules = rules is not None and seated[:, RULES].any()
+    who = {i: np.maximum(picks[:, i], 0) for i in range(len(KEYS))}
+    states = [(KEYS.index(k), k, w) for k, w in (rules or {}).items() if seated[:, KEYS.index(k)].any()]
     with_judge = judge is not None and seated[:, JUDGE].any()
     for t in range(start, stop):
         now, before = close[t], close[max(t-1, 0)]
@@ -223,19 +255,19 @@ def simulate(g, start, stop, votes, config, picks=None, rules=None, judge=None, 
             own[t-start] = held > 0
         if not live.any():
             continue
-        says = np.zeros((f, a, 7))
+        says = np.zeros((f, a, JUDGE))
         for i, k in signal_seats:
             says[:, :, i] = votes[k][who[i], t][:, col]*seated[:, i, None]
         me = state(held, now, entry, since, peak, t, wobble[t])
-        if with_rules:
-            says[:, :, RULES] = net(rules[who[RULES]], hide(me, config['rules']['off']))*seated[:, RULES, None]
+        for i, k, w in states:
+            says[:, :, i] = net(w[who[i]], hide(me[..., COLS[k]], config[k]['off']))*seated[:, i, None]
         if with_judge:
             fresh = np.where(seated[:, JUDGE, None], weigh(says, me, judge[who[JUDGE]], config), weigh(says, me, None, config))
         else:
             fresh = weigh(says, me, None, config)
         chance = np.where(live, fresh, chance)
         want = np.where(held > 0, chance > SELL, chance > BUY)*1.
-    return dict(daily=daily, trades=trades, fed=fed, own=own, log=log)
+    return dict(daily=daily, trades=trades, fed=fed, own=own, log=log, carry=dict(held=held, entry=entry, since=since, peak=peak))
 
 
 def grown(daily):
@@ -246,32 +278,33 @@ def lineup(team, sense, config):
     """The sitting team in the shape simulate() wants."""
     votes = book(team, sense, config)
     picks = np.array([[0 if k in team else -1 for k in KEYS]])
-    return dict(votes=votes, picks=picks, rules=team['rules'][None] if 'rules' in team else None, judge=team['judge'][None] if 'judge' in team else None)
+    return dict(votes=votes, picks=picks, rules={k: team[k][None] for k in STATE if k in team}, judge=team['judge'][None] if 'judge' in team else None)
 
 
 def coalitions(team, g, sense, config, start, stop):
-    """What every possible group out of the eight would have earned: 256 teams, log growth each."""
-    line = lineup(team, sense, config)
-    mask = np.array([[i >> s & 1 for s in range(8)] for i in range(256)])
-    line['picks'] = np.repeat(line['picks'], 256, 0)
-    return mask, np.log1p(simulate(g, start, stop, config=config, mask=mask, **line)['daily']).sum(0)
+    """What every possible group of subjects would have earned: one team for each, log growth each. Seats of one subject come and go together, the last fly alone."""
+    line, n = lineup(team, sense, config), len(SUBJECTS)+1
+    part = np.array([[i >> s & 1 for s in range(n)] for i in range(2**n)])
+    where = [SUBJECTS.index(SUBJECT[k]) for k in KEYS[:-1]]+[n-1]
+    line['picks'] = np.repeat(line['picks'], len(part), 0)
+    return part, np.log1p(simulate(g, start, stop, config=config, mask=part[:, where], **line)['daily']).sum(0)
 
 
 def look(team, config, sense, j, me):
     """One live decision on one thing, with everything the screen needs to show how it came about. sense: rows of the last day only."""
-    says, cells = np.zeros(7), {}
+    says, cells = np.zeros(JUDGE), {}
     for i, k in enumerate(KEYS[:-1]):
         if k in team and config[k]['on']:
-            x = hide(me if k == 'rules' else sense[k][j], config[k]['off']).astype(float)
+            x = hide(me[COLS[k]] if k in STATE else sense[k][j], config[k]['off']).astype(float)
             h, enter, leave, vote = inside(team[k], x)
-            if k == 'filings' and not np.abs(x).sum():
+            if SUBJECT[k] == 'filings' and not np.abs(x).sum():
                 vote = 0.
             says[i] = vote
             cells[k] = dict(x=x, h=h, out=leave, vote=vote)
     p = float(weigh(says[None, None], me[None, None], team['judge'][None] if 'judge' in team else None, config)[0, 0])
     if 'judge' in team and config['judge']['on']:
         loud = np.array([config[k]['voice']/100*config[k]['on'] for k in KEYS[:-1]])
-        x = hide(np.r_[says*loud, me[:2]], config['judge']['off'])
+        x = hide(np.r_[(says*loud)@MIX, me[:2]], config['judge']['off'])
         h, enter, leave, vote = inside(team['judge'], x)
         cells['judge'] = dict(x=x, h=h, out=leave, vote=vote)
     return p, says, cells

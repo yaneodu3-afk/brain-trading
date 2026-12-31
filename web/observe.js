@@ -893,7 +893,7 @@
  // A numbered step also opens the matching seat of the team that trades. The seven-day book keeps its fixed principles.
  const SEAT={1:'pick',2:'macro',3:'filings',4:'chart',5:'risk',6:'rules',9:'study',10:'judge',11:'study'};let settings=null;
  async function tune(n){
-   $('tune').hidden=false;put('tuneNote','실제 매매를 하는 여덟 마리 팀의 설정입니다. 7일 모의투자의 투자 원칙은 바뀌지 않습니다.');
+   $('tune').hidden=false;put('tuneNote','실제 매매를 하는 초파리 팀의 설정입니다. 7일 모의투자의 투자 원칙은 바뀌지 않습니다.');
    try{settings??=CrewSettings($('tuneSet'));settings.take(await CrewApi('/api/team','status',{after:1e9}));settings.open(SEAT[n])}catch(e){$('tuneSet').hidden=true;put('tuneNote','앱을 다시 켜면 설정할 수 있습니다.')}
  }
  $('tuneClose').onclick=()=>{$('tune').hidden=true};

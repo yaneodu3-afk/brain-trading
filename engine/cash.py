@@ -404,7 +404,7 @@ class Cash:
                 office = self.app.arena.office
                 if b['follow'] and office.snapshot()['rev'] != b['team']['rev'] and office.ready():
                     b['team'] = office.snapshot()          # the seats changed. The new eight decide from the next close on; nothing is sold for the change itself.
-                names, fresh, _, looks = office.wishes(b['team'], mine, {k: (h['kind'], h['name'], h['cost']/float(h['qty']), h['day'][:10]) for k, h in held.items()}, b['seen'])
+                names, fresh, _, looks = office.wishes(office.floor.on_duty(b['team']), mine, {k: (h['kind'], h['name'], h['cost']/float(h['qty']), h['day'][:10]) for k, h in held.items()}, b['seen'])
             else:
                 names, fresh, _ = self.app.arena.wishes(np.array(b['w']), mine, {k: (h['kind'], h['name'], h['cost']/float(h['qty'])) for k, h in held.items()}, b['seen'], b.get('cues'))
             for k, day, p, own in fresh:
@@ -477,7 +477,7 @@ class Cash:
     def team(self):
         """The eight as one version. All desks must be taken; it counts as proven only when every one of them has passed three examinations."""
         office = self.app.arena.office
-        check(office.ready(), '여덟 자리가 아직 다 차지 않았습니다. 육성 센터에서 모집을 켜 두면 자리가 찹니다.')
+        check(office.ready(), '초파리 자리가 아직 다 차지 않았습니다. 육성 센터에서 모집을 켜 두면 자리가 찹니다.')
         now = office.snapshot()
         items = self.app.arena.assets.catalog(list(assets.KINDS))
         return dict(id='team', n=0, w=[], assets={k: list(v) for k, v in items.items()}, exam=dict(passed=all(f['passed'] for f in now['seats'].values())), team=now)
@@ -553,7 +553,7 @@ class Cash:
         out = dict(armed=self.armed, message=self.message, locked=edition.PUBLIC, least=LEAST, most=MOST, unproven=UNPROVEN,
                    upbit=dict(connected='upbit' in on, **self.money.get('upbit', {})),
                    toss=dict(connected='toss' in on, mask=self.app.mask if 'toss' in on else '', busy=bool(self.app.auto or self.app.link.cap), **self.money.get('toss', {})),
-                   versions=[self.app.arena.show(v) for v in reversed(self.app.arena.data['versions'])], use=self.app.arena.data['use'], team=dict(ready=self.app.arena.office.ready(), passed=sum(bool(f and f['passes'] >= 3) for f in self.app.arena.office.data['seats'].values())), book=None)
+                   versions=[self.app.arena.show(v) for v in reversed(self.app.arena.data['versions'])], use=self.app.arena.data['use'], team=dict(ready=self.app.arena.office.ready(), passed=sum(bool(f and f['passes'] >= 3) for f in self.app.arena.office.data['seats'].values()), seats=len(self.app.arena.office.data['seats'])), book=None)
         if b:
             value = self.equity(b)
             out['book'] = dict(id=b['id'], n=b['n'], team=[dict(seat=k, name=f['name'], passed=f['passed']) for k, f in b['team']['seats'].items()] if b.get('team') else None, follow=b.get('follow', False), version=b['version'], passed=b['passed'], budget=b['budget'], stop=b['stop'], equity=value, profit=value-b['budget'],

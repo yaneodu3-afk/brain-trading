@@ -26,9 +26,9 @@
  // Stopping never waits behind a refresh.
  async function act(...a){for(let i=0;busy&&i<200;i++)await new Promise(r=>setTimeout(r,50));return call(...a)}
  function note(){
-   const team=$('version').value==='team',v=team?{passed:S.team.passed===8}:S.versions.find(v=>v.id===$('version').value),top=v?.passed?S.most:S.unproven;$('followLine').hidden=!team;
+   const team=$('version').value==='team',v=team?{passed:S.team.passed===S.team.seats}:S.versions.find(v=>v.id===$('version').value),top=v?.passed?S.most:S.unproven;$('followLine').hidden=!team;
    $('versionNote').classList.toggle('warn',!!v&&!v.passed);
-   put('versionNote',team?`여덟 마리가 의견을 모아 정합니다. 시험 세 번을 통과한 초파리는 ${S.team.passed}마리이고 나머지는 임시입니다. ${v.passed?'모두 통과해':'모두 통과하기 전이라'} ${won(top)}까지 맡길 수 있습니다.`:!v?'먼저 10분 시험장에서 시험해 판을 만드세요.':`처음 보는 기간 ${pct(v.gain)}, 그냥 보유 ${pct(v.hold)}. `+(v.old?'금요일 주문 계산을 고치기 전의 성적이라 지금 기준으로는 다르게 나옵니다. 새로 시험한 판이나 8마리 팀을 쓰세요. ':'')+(v.passed?`채점을 통과했습니다. ${won(top)}까지 맡길 수 있습니다.`:`채점을 통과하지 못한 판입니다. 우연히 나온 성적일 수 있어 ${won(top)}까지만 맡길 수 있습니다.`));
+   put('versionNote',team?`초파리 ${S.team.seats}마리가 의견을 모아 정합니다. 시험 세 번을 통과한 초파리는 ${S.team.passed}마리이고 나머지는 임시입니다. ${v.passed?'모두 통과해':'모두 통과하기 전이라'} ${won(top)}까지 맡길 수 있습니다.`:!v?'먼저 10분 시험장에서 시험해 판을 만드세요.':`처음 보는 기간 ${pct(v.gain)}, 그냥 보유 ${pct(v.hold)}. `+(v.old?'금요일 주문 계산을 고치기 전의 성적이라 지금 기준으로는 다르게 나옵니다. 새로 시험한 판이나 8마리 팀을 쓰세요. ':'')+(v.passed?`채점을 통과했습니다. ${won(top)}까지 맡길 수 있습니다.`:`채점을 통과하지 못한 판입니다. 우연히 나온 성적일 수 있어 ${won(top)}까지만 맡길 수 있습니다.`));
    put('stopNote',`${won(digits()*$('stop').value/100)}쯤 잃으면 새 주문을 멈춥니다.`);
  }
  function show(){
@@ -38,7 +38,7 @@
    const eight=S.team?.ready,ids=(eight?'team'+S.team.passed+',':'')+S.versions.map(v=>v.id).join();
    if($('version').dataset.ids!==ids){
      const first=!$('version').dataset.ids;$('version').dataset.ids=ids;picked=$('version').value||S.use;
-     $('version').replaceChildren(...(eight?[Object.assign(el('option',`초파리 8마리 팀 · 시험 통과 ${S.team.passed}마리`),{value:'team'})]:[]),...(S.versions.length?S.versions.map(v=>{const o=el('option',v.n+'판 '+pct(v.gain)+(v.old?' · 옛 계산':v.passed?' · 통과':' · 통과 못 함'));o.value=v.id;return o}):eight?[]:[el('option','만든 판이 없습니다')]));
+     $('version').replaceChildren(...(eight?[Object.assign(el('option',`초파리 ${S.team.seats}마리 팀 · 시험 통과 ${S.team.passed}마리`),{value:'team'})]:[]),...(S.versions.length?S.versions.map(v=>{const o=el('option',v.n+'판 '+pct(v.gain)+(v.old?' · 옛 계산':v.passed?' · 통과':' · 통과 못 함'));o.value=v.id;return o}):eight?[]:[el('option','만든 판이 없습니다')]));
      if(picked==='team'&&eight||S.versions.some(v=>v.id===picked))$('version').value=picked;if(eight&&first)$('version').value='team';      // the eight are what this page is for; an older version stays one choice away
    }
    const any=!!S.versions.length||eight;$('needVersion').hidden=any;$('ready').hidden=!any;for(const n of $('ready').querySelectorAll('input,select,button'))n.disabled=!any;
@@ -49,7 +49,7 @@
    if(!b)return;
    put('equity',won(b.equity));put('profit',sign(b.profit)+won(b.profit)+' ('+sign(b.profit)+b.rate.toFixed(2)+'%)');$('profit').className=tone(b.profit);
    put('given',won(b.budget));put('spent',won(b.spent));put('free',won(b.free));put('today',sign(b.today)+won(b.today));$('today').className=tone(b.today);
-   put('note',(b.checked?'마지막 확인 '+when(b.checked)+' · ':'')+(b.team?`8마리 팀(통과 ${b.team.filter(f=>f.passed).length})`:b.n+'판')+' · '+b.note);
+   put('note',(b.checked?'마지막 확인 '+when(b.checked)+' · ':'')+(b.team?`${b.team.length}마리 팀(통과 ${b.team.filter(f=>f.passed).length})`:b.n+'판')+' · '+b.note);
    const row=(a,s,c,cls,bad)=>{const d=el('div','','line'),l=el('span',a);l.append(el('small',s,bad?'bad':''));d.append(l,el('b',c,cls));return d};
    $('held').replaceChildren(...(b.held.length?[el('h3','앱이 산 것')]:[]),...b.held.map(h=>row(h.name,'산 금액 '+won(h.cost),won(h.value)+' · '+sign(h.value-h.cost)+won(h.value-h.cost),tone(h.value-h.cost))));
    $('log').replaceChildren(...(b.orders.length?[el('h3','주문 기록')]:[]),...b.orders.map(o=>{
@@ -66,6 +66,5 @@
  $('halt').onclick=()=>act('stop');
  $('sell').onclick=()=>{if(confirm('매매를 멈추고, 앱이 산 것을 지금 값에 모두 팔까요?'))act('sellall',{confirm:'모두 팔기'})};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)call()});
- Crew($('crewRoom'));
  call();
 })();

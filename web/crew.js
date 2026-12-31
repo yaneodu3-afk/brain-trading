@@ -32,7 +32,7 @@ const CrewSettings=(host,{changed=()=>{}}={})=>{
  function state(){apply.disabled=undo.disabled=busy||same();test.disabled=busy||same();changed(draft,!same())}
  flag.onchange=()=>{draft[key].on=flag.checked;say('');show()};range.oninput=()=>{draft[key].voice=+range.value;value.textContent=range.value+'%';state()};
  undo.onclick=()=>{draft=plain();say('');show()};
- test.onclick=async()=>{busy=true;state();say('여덟 마리를 지난 시세로 돌려 보는 중입니다.');try{const r=await CrewApi('/api/team','try',{config:draft});say(`${r.start.slice(2,7).replace('-','.')}부터 ${r.end.slice(2,7).replace('-','.')}까지 지금 설정은 ${crewPct(r.now)}, 새 설정은 ${crewPct(r.new)}입니다. 거래는 ${r.trades[0]}번에서 ${r.trades[1]}번이 됩니다. 지난 성적이 앞으로도 이어진다는 뜻은 아닙니다.`)}catch(e){say(e.message,true)}busy=false;state()};
+ test.onclick=async()=>{busy=true;state();say('초파리들을 지난 시세로 돌려 보는 중입니다.');try{const r=await CrewApi('/api/team','try',{config:draft});say(`${r.start.slice(2,7).replace('-','.')}부터 ${r.end.slice(2,7).replace('-','.')}까지 지금 설정은 ${crewPct(r.now)}, 새 설정은 ${crewPct(r.new)}입니다. 거래는 ${r.trades[0]}번에서 ${r.trades[1]}번이 됩니다. 지난 성적이 앞으로도 이어진다는 뜻은 아닙니다.`)}catch(e){say(e.message,true)}busy=false;state()};
  apply.onclick=async()=>{busy=true;state();try{const d=await CrewApi('/api/team','set',{config:draft});draft=null;take(d);say('설정을 저장했습니다. 다음 판단과 다음 육성부터 씁니다.')}catch(e){say(e.message,true)}busy=false;state()};
  function take(d){const keep=S&&draft&&!same();S=d;if(!keep)draft=plain();show()}
  return{take,open(k){key=k;host.hidden=false;say('');show()},draft:()=>draft,put(config){draft=config;show()},key:()=>key,say};
@@ -92,47 +92,48 @@ const CrewNet=(host,{pick})=>{
   if(cell&&!still.matches&&seen&&!document.hidden)frame=requestAnimationFrame(draw);
  }
  new ResizeObserver(()=>draw()).observe(host);new IntersectionObserver(([x])=>{seen=x.isIntersecting;if(seen)draw()}).observe(canvas);document.addEventListener('visibilitychange',()=>draw());
- return{take,draw,mark,seat:()=>seat,show(k,data,text=''){if(seat!==k||cell!==data)born=performance.now();seat=k;cell=data||null;cap.textContent=text;mark(data?k:'');draw()}};
+ return{take,draw,mark,seat:()=>seat,show(k,data,text=''){if(data&&!data.vote&&!data.x.some(Boolean))data=null;if(seat!==k||cell!==data)born=performance.now();seat=k;cell=data||null;cap.textContent=text;mark(data?k:'');draw()}};
 };
-// The room on the real-money page.
-const Crew=host=>{
+// The room on the real-money page. `make` builds the room: the 3D office there, the flat camera where 3D cannot start.
+const Crew=(host,make=FlyRoom)=>{
  const el=crewEl,left=el('div','crewLeft'),right=el('div','crewRight'),cam=el('div','camera'),dark=el('div','network crewNet'),set=el('div','crewPanel'),tell=el('div','crewPanel'),pair=el('div','crewPairs'),think=el('button','action secondary','지금 시세로 연습 판단 보기');
- cam.setAttribute('aria-label','실전 매매 팀의 작업실');think.type='button';left.append(cam,think,pair);right.append(dark,set,tell);host.append(left,right);
+ cam.setAttribute('aria-label','실전 매매 팀의 작업실');think.type='button';left.append(think,dark);right.append(tell,set,pair);host.append(cam,left,right);
  let S=null,room=null,flies=[],show=[],n=0,step=0,timer=null,held=false;
  const WORD=v=>v>.45?'강하게 찬성이에요':v>.15?'찬성이에요':v<-.45?'강하게 반대예요':v<-.15?'반대예요':'어느 쪽도 아니에요';
- const net=CrewNet(dark,{pick:k=>{held=true;clearTimeout(timer);const r=show[n];net.show(k,r?.cells[k],r?.cells[k]?`${crewJosa(r.name,'을','를')} 볼 때의 실제 계산입니다.`:'이 자리의 신경망입니다. 판단할 때 켜집니다.');settings.open(k);if(innerWidth<900)set.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+ const net=CrewNet(dark,{pick:k=>{held=true;clearTimeout(timer);const r=show[n];room.light?.(r||null,k);net.show(k,r?.cells[k],r?.cells[k]?`${crewJosa(r.name,'을','를')} 볼 때의 실제 계산입니다.`:'이 자리의 신경망입니다. 판단할 때 켜집니다.');settings.open(k);if(innerWidth<900)set.scrollIntoView({block:'nearest',behavior:'smooth'})}});
  const settings=CrewSettings(set,{changed:()=>{}});
- CrewWords(tell,{placeholder:'AI에게 명령',samples:['차트 지표를 더 크게 듣고 뉴스 위험은 꺼 줘','떨어질 때 겁내지 않는 팀으로 바꿔 줘'],send:async text=>{const d=await CrewApi('/api/team','say',{text,config:settings.draft()});settings.put(d.config);if(!settings.key())settings.open('chart');return[...d.say,'아직 저장하지 않았습니다. 위에서 확인하고 ‘이 설정 쓰기’를 누르세요.']}});
+ CrewWords(tell,{placeholder:'AI에게 명령',samples:['추세를 더 크게 듣고 급락 감시는 꺼 줘','떨어질 때 겁내지 않는 팀으로 바꿔 줘'],send:async text=>{const d=await CrewApi('/api/team','say',{text,config:settings.draft()});settings.put(d.config);if(!settings.key())settings.open('chart');return[...d.say,'아직 저장하지 않았습니다. 위에서 확인하고 ‘이 설정 쓰기’를 누르세요.']}});
  function reason(k,c){const s=S.seats.find(x=>x.key===k);let i=-1,b=.12;c.x.forEach((v,j)=>{if(Math.abs(v)>b){b=Math.abs(v);i=j}});return i<0?'눈에 띄는 것이 없어요':`‘${s.inputs[i]}’ ${c.x[i]>0?'높음':'낮음'}`}
  const stop=()=>{clearTimeout(timer);timer=null};
  // One decision as it was really made: every seat gives its opinion and why, then the last one adds them up.
  function play(){
   stop();if(!show.length||held||!room.live())return;
-  const r=show[n%show.length],order=S.seats.map(s=>s.key).filter(k=>k!=='judge'&&r.cells[k]),k=order[step],i=S.seats.findIndex(s=>s.key===k);let ms=2300;
+  const r=show[n%show.length],order=S.seats.map(s=>s.key).filter(k=>k!=='judge'&&r.cells[k]),k=order[step],i=S.seats.findIndex(s=>s.key===k);let ms=1700;
   room.title(`${r.name} · ${r.own?'계속 들고 갈까':'살까 말까'}`);room.hush();
   if(!step)flies.forEach(f=>{room.rest(f);room.mood(f,'대기')});
+  room.light?.(r,k||'judge');
   if(k){const f=flies[i],c=r.cells[k];if(step){const p=flies[S.seats.findIndex(s=>s.key===order[step-1])];room.mood(p,'말했어요','done')}room.mood(f,'계산 중','work');room.speak(f,`${WORD(c.vote)}. ${k==='filings'&&!c.x.some(Boolean)?'볼 공시가 없어요':reason(k,c)}`);room.look(f);net.show(k,c,`${r.name} · ${f.name}의 의견 ${c.vote.toFixed(2)}`);step++}
-  else{const f=flies[7],p=Math.round(r.p*100);flies.forEach((x,j)=>{if(j<7&&r.cells[S.seats[j].key])room.send(x,room.spot(j))});room.mood(f,'결정','work');room.look(f);
-   room.speak(f,`모아 보니 ${p}점. ${r.act==='BUY'?'삽니다':r.act==='SELL'?'팝니다':r.own?p>45?'계속 들고 갑니다':'팔 때가 됐어요':p>55?'살 만해요':'사지 않습니다'}`);net.show('judge',r.cells.judge,r.cells.judge?'다른 일곱의 의견을 모으는 신경망입니다.':'매매 판단 자리가 꺼져 있어 의견의 평균으로 정합니다.');step=0;n=(n+1)%show.length;ms=4200}
+  else{const last=flies.length-1,f=flies[last],p=Math.round(r.p*100);flies.forEach((x,j)=>{if(j<last&&r.cells[S.seats[j].key]){room.send(x,room.spot(j));room.mood(x,'말했어요','done')}});room.mood(f,'결정','work');room.look(f);
+   room.speak(f,`모아 보니 ${p}점. ${r.act==='BUY'?'삽니다':r.act==='SELL'?'팝니다':r.own?p>45?'계속 들고 갑니다':'팔 때가 됐어요':p>55?'살 만해요':'사지 않습니다'}`);net.show('judge',r.cells.judge,r.cells.judge?'다른 자리들의 의견을 모으는 신경망입니다.':'매매 판단 자리가 꺼져 있어 의견의 평균으로 정합니다.');step=0;n=(n+1)%show.length;ms=4200}
   timer=setTimeout(play,ms);
  }
  function pairs(){
-  const y=S.synergy;pair.replaceChildren(el('h3','','여덟 마리의 시너지'));if(!y){pair.append(el('p','sub','자리가 다 차면 누구와 누가 함께일 때 더 버는지 계산합니다.'));return}
-  const names=Object.fromEntries(S.seats.map(s=>[s.key,s.role])),best=[...y.pairs].sort((a,b)=>b[2]-a[2]),top=Math.max(.001,...y.pairs.map(p=>Math.abs(p[2]))),box=el('div','heat');
+  const y=S.synergy;pair.replaceChildren(el('h3','','초파리들의 시너지'));if(!y){pair.append(el('p','sub','자리가 다 차면 누구와 누가 함께일 때 더 버는지 계산합니다.'));return}
+  const names=S.subjects,keys=Object.keys(names),best=[...y.pairs].sort((a,b)=>b[2]-a[2]),top=Math.max(.001,...y.pairs.map(p=>Math.abs(p[2]))),box=el('div','heat');
   if(!y.pairs.length){const s=Object.entries(y.share).sort((a,b)=>b[1]-a[1]);pair.append(el('p','',s.length?`지난 시세에서 ${crewJosa(names[s[0][0]],'이','가')} 가장 많이 보태고(${crewPct(s[0][1])}), ${crewJosa(names[s.at(-1)[0]],'이','가')} 가장 적게 보탰습니다(${crewPct(s.at(-1)[1])}).`:''));return}
-  for(const a of S.seats)for(const b of S.seats){const p=y.pairs.find(q=>q[0]===a.key&&q[1]===b.key||q[0]===b.key&&q[1]===a.key),d=el('i');if(p){const s=Math.round(Math.abs(p[2])/top*4);d.className=(p[2]>0?'up':'down')+s;d.title=`${names[a.key]} + ${names[b.key]} ${crewPct(p[2])}`}else d.className='self';box.append(d)}
+  for(const a of keys)for(const b of keys){const p=y.pairs.find(q=>q[0]===a&&q[1]===b||q[0]===b&&q[1]===a),d=el('i');if(p){const s=Math.round(Math.abs(p[2])/top*4);d.className=(p[2]>0?'up':'down')+s;d.title=`${names[a]} + ${names[b]} ${crewPct(p[2])}`}else d.className='self';box.append(d)}
   const text=el('div');if(best.length){const [u,w]=[best[0],best.at(-1)];text.append(el('p','',`${crewJosa(names[u[0]],'과','와')} ${crewJosa(names[u[1]],'이','가')} 함께일 때 가장 좋았습니다(${crewPct(u[2])}).`),el('p','',`${crewJosa(names[w[0]],'과','와')} ${crewJosa(names[w[1]],'은','는')} 서로 깎았습니다(${crewPct(w[2])}).`))}
   text.append(el('p','sub',`${y.start.slice(2,7).replace('-','.')}~${y.end.slice(2,7).replace('-','.')} 지난 시세로 256가지 조합을 모두 견준 것입니다. 팀 전체 ${crewPct(y.total)}.`));const row=el('div','crewHeat');row.append(box,text);pair.append(row);
  }
  function take(d){
   const first=!S;S=d;
-  if(first){room=FlyRoom(cam,d.seats,{bench:'신경망 계산석'});flies=d.seats.map((s,i)=>{const f=room.add(s.desk,s.role,i,i);room.rest(f);return f});room.onpick=f=>{if(!f){held=false;play();return}const k=S.seats[f.seat].key,r=show[n];held=true;stop();room.info.replaceChildren(el('b','',`${f.name} · ${S.seats[f.seat].role}`));for(const x of show.filter(x=>x.cells[k]).slice(0,4))room.info.append(el('p','',`${x.name}: ${WORD(x.cells[k].vote)}. ${reason(k,x.cells[k])}`));if(!show.length)room.info.append(el('p','','아직 판단한 기록이 없습니다.'));net.show(k,r?.cells[k]);settings.open(k)};room.onview=on=>on?play():stop()}
+  if(first){room=make(cam,d.seats,{bench:'신경망 계산석'});flies=d.seats.map((s,i)=>{const f=room.add(s.desk,s.role,i,i);room.rest(f);return f});room.onpick=f=>{if(!f){held=false;play();return}const k=S.seats[f.seat].key,r=show[n];held=true;stop();room.hush();room.light?.(r||null,k);room.info.replaceChildren(el('b','',`${f.name} · ${S.seats[f.seat].role}`));for(const x of show.filter(x=>x.cells[k]).slice(0,4))room.info.append(el('p','',`${x.name}: ${WORD(x.cells[k].vote)}. ${reason(k,x.cells[k])}`));if(!show.length)room.info.append(el('p','','아직 판단한 기록이 없습니다.'));net.show(k,r?.cells[k]);settings.open(k)};room.onview=on=>on?play():stop()}
   d.seats.forEach((s,i)=>{room.label(flies[i],s.fly?.name||'빈자리',s.role);flies[i].n.classList.toggle('empty',!s.fly);flies[i].n.classList.toggle('temp',!!s.fly&&s.fly.passes<3)});
-  net.take(d);settings.take(d);pairs();
+  room.take?.(d);net.take(d);settings.take(d);pairs();
   const real=d.thoughts.filter(t=>t.real),list=(real.length?real:d.thoughts).slice(0,8),key=list.map(t=>t.at+t.key).join();
-  if(key!==take.key){take.key=key;show=list;n=step=0;room.stamp(!list.length?'판단 기록 없음':real.length?'실제 판단 다시 보기 '+list[0].at.slice(5,16).replace('T',' '):'연습 판단 '+list[0].at.slice(11,16)+' · 주문 없음');if(!list.length){room.title('판단을 기다리는 중');net.show('chart',null,'판단할 때 신경망이 켜집니다.')}else if(room.calm()){flies.forEach((f,i)=>{const c=list[0].cells[S.seats[i].key];if(c)room.mood(f,WORD(c.vote).replace('이에요','').replace('예요',''),'done')});net.show('judge',list[0].cells.judge)}else play()}
+  if(key!==take.key){take.key=key;show=list;n=step=0;room.stamp(!list.length?'판단 기록 없음':real.length?'실제 판단 다시 보기 '+list[0].at.slice(5,16).replace('T',' '):'연습 판단 '+list[0].at.slice(11,16)+' · 주문 없음');if(!list.length){room.title('판단을 기다리는 중');room.light?.(null,'');net.show('chart',null,'판단할 때 신경망이 켜집니다.')}else if(room.calm()){room.light?.(list[0],'all');flies.forEach((f,i)=>{const c=list[0].cells[S.seats[i].key];if(c)room.mood(f,WORD(c.vote).replace('이에요','').replace('예요',''),'done')});net.show('judge',list[0].cells.judge)}else play()}
   think.disabled=!d.seats.some(s=>s.fly);
  }
- think.onclick=async()=>{think.disabled=true;think.textContent='여덟 마리가 보고 있습니다';held=false;try{take(await CrewApi('/api/team','think'))}catch(e){room.title(e.message)}think.textContent='지금 시세로 연습 판단 보기';think.disabled=false};
- const poll=async()=>{if(!document.hidden)try{take(await CrewApi('/api/team','status',{after:1e9}))}catch{}setTimeout(poll,6000)};poll();
+ think.onclick=async()=>{think.disabled=true;think.textContent='초파리들이 보고 있습니다';held=false;try{take(await CrewApi('/api/team','think'))}catch(e){room.title(e.message)}think.textContent='지금 시세로 연습 판단 보기';think.disabled=false};
+ const poll=async()=>{if(!document.hidden)try{take(await CrewApi('/api/team','status',{after:S?S.seq:0}))}catch{}setTimeout(poll,S?.busy?1500:6000)};poll();
 };

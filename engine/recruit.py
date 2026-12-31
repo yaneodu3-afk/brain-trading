@@ -1,4 +1,4 @@
-"""The recruiting office: every five minutes one new applicant is taught and examined for one of the eight seats.
+"""The recruiting office: every five minutes one new applicant is taught and examined for one of the sixteen seats.
 
 It keeps the seats, the settings a member turned by hand, and the journal the cameras show. It holds no key and sends no order. The real-money book
 takes a copy of the eight only when the member started it with them.
@@ -15,7 +15,7 @@ import time
 
 import numpy as np
 
-from . import assets, insiders, rewards, team as T, toss
+from . import assets, evolve, floor, insiders, rewards, team as T, toss
 from .market import MarketError, check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ EVERY = 300
 SECONDS = 32
 KEEP = 3
 PASSES = 3
-FIRST = ('chart', 'pick', 'risk', 'study', 'macro', 'rules', 'filings', 'judge')       # those others build on sit down first
+FIRST = ('chart', 'pick', 'risk', 'study', 'macro', 'rules', 'swing', 'flow', 'break', 'bounce', 'crypto', 'slump', 'stop', 'forecast', 'filings', 'judge')       # those others build on sit down first
 SYLLABLES = ('가나다라마바사아자하고노도로모보소오조호구누두루무부수우주후', '니리미비시이지히온율솔별달봄빛결담람슬찬')
 
 
@@ -49,16 +49,25 @@ class Office:
         self.lock = threading.RLock()
         self.wake, self.closed = threading.Event(), False
         self.busy, self.next, self.child, self.step, self.fault = False, 0., None, {}, ''
-        self.missing, self.asked = {}, -9999.
-        self.data = dict(v=1, on=False, seats={k: None for k in T.KEYS}, config=T.settings(), bench={}, waiting=[], round=0, applicants=0, passes=[0, 0, 0], duels=[0, 0],
-                         journal=[], seq=0, synergy=None, since='', cut={}, rev=0, issue='', thoughts=[])
+        self.missing, self.asked, self.thought = {}, -9999., 0.
+        self.data = dict(v=2, on=False, seats={k: None for k in T.KEYS}, config=T.settings(), bench={}, waiting=[], round=0, applicants=0, passes=[0, 0, 0], duels=[0, 0],
+                         journal=[], seq=0, synergy=None, since='', cut={}, rev=0, issue='', thoughts=[], evo=evolve.fresh(), **json.loads(json.dumps(floor.FRESH)))
+        self.floor = floor.Floor(self)
         if self.path.is_file():
             try:
-                saved = json.loads(self.path.read_text(encoding='utf-8'))
-                if saved.get('v') != 1 or not self.data.keys() <= saved.keys() or not T.valid(saved['config']):
-                    raise ValueError
-                self.data = saved
-            except (OSError, ValueError, TypeError, AttributeError):
+                saved = {**json.loads(json.dumps(floor.FRESH)), **json.loads(self.path.read_text(encoding='utf-8'))}       # a file from before 3.1 has no floor yet
+                if saved.get('v') == 1 and len(saved['seats']) == 8 and type(saved['on']) is bool:      # the eight of 3.x do not fit the new desks: kept beside, and sixteen new ones are taught
+                    old = self.path.with_name('team-eight.json')
+                    if not old.exists():
+                        old.write_bytes(self.path.read_bytes())
+                        os.chmod(old, 0o600)
+                    self.data.update(on=saved['on'], gone=saved['gone'])
+                else:
+                    if saved.get('v') != 2 or not self.data.keys() <= saved.keys() or not T.valid(saved['config']):
+                        raise ValueError
+                    evolve.valid(saved['evo'])
+                    self.data = saved
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, MarketError):
                 self.fault = '초파리 팀 기록을 읽지 못했습니다. 기존 파일은 그대로 두었습니다.'
 
     def _save(self):
@@ -90,6 +99,8 @@ class Office:
     def wishes(self, team, items, held, seen):
         """The team's wish for everything whose newest close it has not judged. held: {key: (kind, name, won paid per unit, day bought)}"""
         names = {**items, **{k: h[:2] for k, h in held.items()}}
+        if not any(k in team['seats'] and team['config'][k]['on'] for k in T.KEYS[:-1]):
+            return names, [], {}, []         # the last seat only weighs the others: alone it must not decide
         good, _ = self.arena.assets.load({k: tuple(v) for k, v in names.items()})
         new = [k for k, x in good.items() if seen.get(k) != x['rows'][-1][0]]
         new = [k for k in new if not self._early(team, k, good[k]['rows'][-1][0])]
@@ -125,8 +136,8 @@ class Office:
 
     def _early(self, team, key, day):
         """True while the forecast one seat was taught with is still being made for this new close. After twenty minutes the others decide without it."""
-        fly, c = team['seats'].get('study'), team['config']['study']
-        if not fly or not c['on'] or {8, 9} <= set(c['off']) or not any(fly['w'][8*T.HIDDEN:10*T.HIDDEN]):
+        fly, c = team['seats'].get('forecast'), team['config'].get('forecast')
+        if not fly or not c or not c['on'] or not any(fly['w'][:2*T.HIDDEN]):
             return False
         guess = self._guess()
         if guess is not None and day in guess.get(key, {}):
@@ -164,6 +175,19 @@ class Office:
         with self.lock:
             self.data['thoughts'] = [r for r in self.data['thoughts'] if r['real'] != real][:20 if not real else 0]+rows[:20]
             self._save()
+        self.hand_over(looks)
+
+    def hand_over(self, looks):
+        """The opinions alone, for the paper research (cloud/run.py): no amounts, no account. Only where that folder exists."""
+        folder = os.environ.get('FLY_RESEARCH')
+        if not folder or not looks:
+            return
+        from .lab import atomic
+        items = {x['key']: {s: round(float(c['vote']), 3) for s, c in x['cells'].items()} for x in looks}
+        try:
+            atomic(Path(folder)/'inbox'/'ideas.json', json.dumps(dict(t=int(time.time()), items=items)).encode())
+        except OSError as exc:
+            print('의견 넘기기 오류', type(exc).__name__, flush=True)
 
     # ---- one round ----
     def _name(self):
@@ -178,7 +202,7 @@ class Office:
         d = self.data
         empty = [k for k in FIRST if not d['seats'][k]]
         if empty:
-            return empty[0]
+            return next((k for k in empty if k in d['hire']), empty[0])
         temp = [k for k in FIRST if d['seats'][k]['passes'] < PASSES]
         some = temp if temp and d['round'] % 3 else list(FIRST)
         return some[d['round'] % len(some)]
@@ -201,7 +225,7 @@ class Office:
             return dict(items={k: dict(kind=x['kind'], name=x['name'], file=str(folder/(k.replace('.', '_')+'.json'))) for k, x in good.items()}, filings=filings,
                         forecast=str(folder/'forecast-chronos.json'), model=str(MODEL), budget=60, seats=d['seats'], config=self.config(), waiting=d['waiting'][:4],
                         bench={k: [f['w'] for f in v] for k, v in d['bench'].items()}, seat=seat, applicant=dict(fly=secrets.token_hex(5), name=self._name()), seeds=seeds,
-                        seconds=SECONDS, seed=secrets.randbelow(2**31), since=d['since'], flock=d['round'] % 12 == 11 and any(d['bench'].values()),
+                        seconds=SECONDS, seed=secrets.randbelow(2**31), rev=d['rev'], since=d['since'], evo={k: d['evo'][k] for k in ('program', 'papers', 'rosters', 'books', 'main', 'lead')}, flock=d['round'] % 12 == 11 and any(d['bench'].values()),
                         circuit=dict(rows=circuit['rows'], days=circuit['days']) if circuit and circuit['enabled'] else None)
 
     def _show(self, **row):
@@ -236,8 +260,8 @@ class Office:
         r = self._run(ask)
         with self.lock:
             d = self.data
-            if d['config'] != ask['config'] and self.config() != ask['config']:
-                return          # the member turned something meanwhile: this round measured another team
+            if d['config'] != ask['config'] and self.config() != ask['config'] or ask.get('rev', d['rev']) != d['rev']:
+                return          # the member turned something or sent someone away meanwhile: this round measured another team
             changed = False
             d['round'] += 1
             d['applicants'] += 1
@@ -284,21 +308,47 @@ class Office:
                         self._bench(old)
                 changed = True
             changed = self._review(r['review']) or changed
+            if r.get('books'):
+                evolve.grade(d['evo'], fly['seat'], fly, r['grades'])
+                d['evo'], what = evolve.settle(d['evo'], r['books'], r['main'])
+                if what:
+                    changed = True
+                    self.turn(what)
             d['synergy'] = dict(r['synergy'], at=stamp(), record=r['record'], duel=r['duel'], forecast=r['forecast'])
             d['issue'] = ''
+            d['hire'] = [k for k in d['hire'] if not d['seats'][k]]
+            d['marks'] = dict(r['review'], ids={k: f['id'] for k, f in d['seats'].items() if f}) if r['review'] and not changed else None
             if changed:
                 d['rev'] += 1
                 d['since'] = r['day']
             self._save()
 
+    def turn(self, what):
+        """The line-up that did best on new closes takes the desks, or, after a fall of thirty percent, everybody leaves."""
+        d = self.data
+        if what == 'ruin':
+            armed, b = self.floor.real()
+            for k in [k for k, f in d['seats'].items() if f]:
+                self.floor._leave(k, b, 'ruin')
+            d.update(bench={}, waiting=[], cut={}, hire=list(FIRST), synergy=None)
+            if armed and b and b.get('team'):       # nobody has seen the new ones trade yet
+                threading.Thread(target=self.app.cash.stop, args=('팀의 모의 성적이 고점에서 30% 내려와 초파리와 시험을 모두 바꿨습니다. 새 팀의 성적을 본 뒤 다시 시작하세요.',), daemon=True).start()
+            return
+        for k, f in d['evo']['rosters'][d['evo']['lead']].items():
+            now = d['seats'][k]
+            if not now or now['id'] != f['id']:
+                self._sit(dict(id=f['id'], name=f['name'], seat=k, w=f['w'], born=stamp(), passes=0, exams=[], notes={}), None)
+
     @staticmethod
     def _thin(card):
-        return {k: card[k] for k in ('number', 'passed', 'gain', 'empty', 'hold', 'changed', 'luck', 'start', 'end', 'rules')}
+        return {k: card[k] for k in ('number', 'passed', 'gain', 'empty', 'hold', 'changed', 'luck', 'start', 'end', 'rules') if k in card}
 
     def _sit(self, a, fight):
         d = self.data
         old = d['seats'][a['seat']]
         d['seats'][a['seat']] = dict(a, sat=stamp(), duel=fight)
+        if a['seat'] in d['hire'] and a['passes'] < PASSES:
+            d['seats'][a['seat']]['until'] = time.time()+floor.TRIAL       # asked for in the 3D office: ten minutes at the desk without a vote
         d['cut'].pop(a['seat'], None)
         if old and old['id'] != a['id']:
             self._bench(old)
@@ -337,6 +387,10 @@ class Office:
             self.wake.clear()
             if self.closed:
                 break
+            try:
+                self.floor.check_up()
+            except Exception as exc:
+                print('성과 점검 오류', type(exc).__name__, flush=True)
             if self.missing and time.monotonic()-self.asked > 120:      # a new close the real-money book is waiting to judge
                 self.asked = time.monotonic()
                 self.busy = True
@@ -347,7 +401,13 @@ class Office:
                 finally:
                     self.busy, self.child, self.step = False, None, {}
                 continue
-            if not self.data['on'] or time.monotonic() < self.next:
+            if os.environ.get('FLY_RESEARCH') and self.ready() and time.time()-self.thought > 6*3600:
+                self.thought = time.time()
+                try:
+                    self.think()
+                except Exception as exc:
+                    print('연습 판단 오류', type(exc).__name__, flush=True)
+            if not (self.data['on'] or self.data['hire']) or time.monotonic() < self.next:
                 continue
             battery, left = power()
             if battery and left < 30:
@@ -381,10 +441,12 @@ class Office:
             tried = d['applicants']
             return dict(on=d['on'], busy=self.busy, step={k: v for k, v in self.step.items() if k not in ('at', 'card')}, wait=max(0, round(self.next-time.monotonic())) if d['on'] and not self.busy else 0,
                         every=EVERY, round=d['round'], applicants=tried, passes=d['passes'], duels=d['duels'], byluck=round(tried*.1**3, 2), seats=seats, ready=self.ready(), rev=d['rev'],
-                        synergy=d['synergy'], issue=self.fault or d['issue'], journal=[e for e in d['journal'] if e['id'] > after], seq=d['seq'], thoughts=d['thoughts'], since=d['since'])
+                        synergy=d['synergy'], issue=self.fault or d['issue'], journal=[e for e in d['journal'] if e['id'] > after], seq=d['seq'], thoughts=d['thoughts'], since=d['since'], evo=evolve.show(d['evo']), subjects={**T.SUBJECT_NAME, 'judge': '매매 판단'})
 
     def handle(self, p):
         action = p.get('action')
+        if isinstance(action, str) and action in self.floor.ACTIONS:
+            return self.floor.handle(p)
         fields = dict(status=('after',), on=('on',), set=('config',), try_=('config',), think=(), say=('text', 'config'))
         check(action in ('status', 'on', 'set', 'try', 'think', 'say') and set(p) == {'action', *fields['try_' if action == 'try' else action]}, '입력을 확인하세요.')
         if action == 'status':
@@ -426,7 +488,8 @@ class Office:
             check(out['understood'], out['reply'])
             return dict(config=out['config'], how='ai', say=[out['reply']])
         q, new, said = re.sub(r'\s+', '', text), {k: dict(c, off=list(c['off'])) for k, c in config.items()}, []
-        called = dict(pick='후보|루미', macro='거시|모카|시장전체', filings='공시|재무|내부자|피코', chart='차트|미로|지표', risk='뉴스|위험|코코', rules='원칙|로이', study='논문|기술|노바', judge='판단|두리')
+        called = dict(pick='강세순위|루미', flow='거래순위|누리', macro='주식.?금리|거시|모카', crypto='코인시장|보리', filings='공시|내부자|피코', chart='추세(?!규칙)|미로', swing='과열|되돌림|하루', risk='급락|코코', slump='하락지속|소라',
+                      rules='보유기간|로이', stop='손절|익절|단비', study='추세규칙|노바', bounce='반등|새벽', forecast='예측|아라', judge='판단|두리', **{'break': '돌파|마루'})
         spots = sorted((m.start(), k) for k, w in called.items() for m in [re.search(w, q)] if m)
         for n, (at, k) in enumerate(spots):
             part = q[at:spots[n+1][0] if n+1 < len(spots) else len(q)]
@@ -446,7 +509,7 @@ class Office:
                 continue
             c = new[k]
             said.append(f"{T.SEATS[T.KEYS.index(k)][2]}: "+(f"켜짐, 목소리 {c['voice']}" if c['on'] else '꺼짐'))
-        check(said, '자리와 할 일을 함께 적어 주세요. 예: 차트 지표를 크게, 뉴스 위험은 꺼 줘. 진짜 AI를 연결하면 편하게 말해도 알아듣습니다.')
+        check(said, '자리와 할 일을 함께 적어 주세요. 예: 추세를 크게, 급락 감시는 꺼 줘. 진짜 AI를 연결하면 편하게 말해도 알아듣습니다.')
         return dict(config=new, how='rule', say=said)
 
     def compare(self, config):

@@ -5,3 +5,7 @@
 #needVersion p{font-size:15px;margin:10px 0 16px}#needVersion .action{text-align:center;font-size:16px}.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.hands .action{margin:0;font-size:16px}
 #log .bad{color:#a83a1c}#log button{font-size:13px;border-radius:9px;background:#e6efff;color:#174dc8;padding:6px 10px;margin-top:6px}
 @media(max-width:420px){.hands{grid-template-columns:1fr}}@media(max-width:740px){.layout .result{order:-1}}
+/* The 3D office in the place of the flat room: this app's own dark panel colours, and its page rules for p, li and header kept outside. */
+#crew .camera{grid-column:1/-1;margin-bottom:0}#crew details{margin-top:20px}
+.camera3d{height:min(82vh,680px);border-radius:20px;overflow:hidden;--bo-bg:#0d192e;--bo-panel:#16223f;--bo-text:#eff4ff;--bo-sub:#afc2e5;--bo-line:#2a3a63;--bo-glow:#ffd873;--bo-good:#54f5d6;--bo-bad:#ff8f9e}
+:where(.bo-root) :is(p,h3,h4){color:inherit}:where(.bo-root) header{background:none;border:0}:where(.bo-root) li{counter-increment:none;margin:0;padding:0}:where(.bo-root) li:before{content:none}:where(.bo-root) input[type=range]{padding:0;border:0;background:none}

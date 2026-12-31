@@ -39,6 +39,8 @@ CIRCUIT = thing(understood=dict(type='boolean'), reply=dict(type='string'), days
     output=dict(type='integer', enum=list(rewards.OUT)), reward=words(*rewards.LEVELS), level=dict(type='integer'))))
 BRAIN = thing(understood=dict(type='boolean'), reply=dict(type='string'), seats=dict(type='array', items=thing(
     seat=words(*T.KEYS), on=dict(type='boolean'), voice=dict(type='integer'), off=dict(type='array', items=dict(type='integer')))))
+FLY = thing(understood=dict(type='boolean'), reply=dict(type='string'), rewards=dict(type='array', items=thing(action=dict(type='string'), level=dict(type='integer'))),
+            edges=dict(type='array', items=thing(**{'from': dict(type='string'), 'to': dict(type='string'), 'weight': dict(type='number')})))
 MANNER = ('답은 정해진 JSON으로만 한다. reply에는 무엇을 어떻게 바꿨는지 사용자에게 한국어 존댓말로 한두 문장, 쉬운 말로 적는다. 수익을 약속하거나 특정 종목을 권하지 않는다. '
           '부탁이 이 화면에서 할 수 없는 일(주문, 송금, 종목 추천, 잡담)이면 understood를 false로 하고, 지금 설정을 그대로 돌려주고, reply에 여기서 할 수 있는 일을 알려 준다. '
           '사용자의 말이 막연하면 가장 그럴듯한 뜻으로 해석해 그리고, 어떻게 해석했는지 reply에 적는다. 손대라고 하지 않은 부분은 그대로 둔다.')
@@ -57,9 +59,16 @@ def ask_circuit():
 
 def ask_brain():
     desks = '\n'.join(f"- {k}: {name}, {role}. 입력 번호: "+', '.join(f'{i}={x}' for i, x in enumerate(inputs)) for k, name, role, inputs in T.SEATS)
-    return ('너는 초파리 여덟 마리로 된 매매 팀의 설정을 바꾼다. 자리마다 켜고 끄기(on), 목소리 크기(voice 0~200, 보통 100), 보지 않을 입력의 번호(off)를 정한다.\n'+desks+'\n'
-            'judge는 다른 일곱의 의견을 모아 정하는 자리라 voice는 늘 100으로 둔다. 자리마다 입력을 하나 이상 남겨야 하고, judge 말고 적어도 한 자리는 켜 두어야 한다. '
-            '코인만 거래하면 filings는 볼 자료가 없다. 여덟 자리를 모두 돌려준다.\n'+MANNER)
+    return ('너는 초파리 열여섯 마리로 된 매매 팀의 설정을 바꾼다. 자리마다 켜고 끄기(on), 목소리 크기(voice 0~200, 보통 100), 보지 않을 입력의 번호(off)를 정한다.\n'+desks+'\n'
+            'judge는 다른 자리들의 의견을 모아 정하는 자리라 voice는 늘 100으로 둔다. 자리마다 입력을 하나 이상 남겨야 하고, judge 말고 적어도 한 자리는 켜 두어야 한다. '
+            '코인만 거래하면 filings는 볼 자료가 없다. 모든 자리를 돌려준다.\n'+MANNER)
+
+
+def ask_fly(role):
+    return (f'너는 매매 팀의 초파리 한 마리({role} 자리)의 작은 신경망을 고친다. 신호는 입력(i) → 중간(m) → 매수 의견(vote)으로 흐른다. 선의 세기 weight는 -1~1이고 의견은 양수면 찬성, 음수면 반대다.\n'
+            '입력 하나가 의견을 미는 힘은 여덟 갈래의 (입력→중간)×(중간→vote)를 더한 것이다. 어떤 입력을 더 믿게 하려면 그 입력에서 나가는 여덟 선을 같은 배수로 키우고, 덜 믿게 하려면 같은 배수로 줄인다.\n'
+            'rewards는 모든 초파리가 함께 쓰는 보상회로다. level은 -3(가장 싫어함)~3(가장 좋아함)이고, 바꾸면 이 초파리가 아니라 다음에 배우는 초파리부터 달라진다. 손실을 싫어하게 해 달라는 부탁은 결과가 마이너스인 줄의 level을 낮춘다. rewards를 바꿨으면 이 점을 reply에 적는다.\n'
+            'edges와 rewards에는 바꿀 것만 담는다. 이름은 지금 설정에 있는 것만 그대로 쓴다. 없는 입력(예: 뉴스 기사)을 부탁받으면 이 자리에 무엇이 있는지 알려 준다.\n'+MANNER.replace('지금 설정을 그대로 돌려주고', '바꿀 것을 비우고'))
 
 
 class Ai:
@@ -157,3 +166,9 @@ class Ai:
             new[s['seat']] = dict(on=bool(s['on']), voice=100 if s['seat'] == 'judge' else max(0, min(200, int(s['voice']))), off=off if len(off) < T.WIDTH[s['seat']] else config[s['seat']]['off'])
         check(T.valid(new) and any(c['on'] for k, c in new.items() if k != 'judge'), WHY['unfinished'])
         return dict(understood=bool(out['understood']), reply=out['reply'][:600], config=new)
+
+    def fly(self, text, ident, role, circuit):
+        """Words -> changed lines of one fly. The caller checks every name and number again."""
+        now = dict(nodes={n['id']: n['label'] for n in circuit['nodes']}, edges=[[e['from'], e['to'], e['weight']] for e in circuit['edges']], rewards=circuit['rewards'])
+        out = self._talk('fly '+ident, ask_fly(role), FLY, text, now)
+        return dict(understood=bool(out['understood']), reply=out['reply'][:600], rewards={r['action']: r['level'] for r in out['rewards']}, edges=out['edges'])

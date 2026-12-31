@@ -1,0 +1,86 @@
+/* 색은 앱의 디자인에 맞춰 --bo-* 만 바꾼다. 글꼴은 앱 것을 그대로 쓴다. */
+.bo-root { --_bg: var(--bo-bg, #111820); --_panel: var(--bo-panel, #18222c); --_text: var(--bo-text, #e8eff4); --_sub: var(--bo-sub, #9fb1be); --_line: var(--bo-line, #314250); --_glow: var(--bo-glow, #ffd36b); --_bad: var(--bo-bad, #ff8fa6); --_good: var(--bo-good, #7fdcb0);
+  display: flex; flex-direction: column; height: 100%; min-height: 420px; color: var(--_text); background: var(--_bg); font: inherit; line-height: 1.5; }
+.bo-root *, .bo-root *::before { box-sizing: border-box; }
+.bo-root [hidden] { display: none !important; }
+.bo-root button, .bo-root input, .bo-root textarea { font: inherit; color: inherit; }
+.bo-root button { background: transparent; border: 1px solid var(--_line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.bo-root button:hover { border-color: var(--_sub); }
+.bo-root button:disabled { opacity: .45; cursor: not-allowed; }
+.bo-root :focus-visible { outline: 2px solid var(--_glow); outline-offset: 2px; }
+.bo-root .bo-primary { background: var(--_glow); border-color: var(--_glow); color: #201a08; font-weight: 600; }
+.bo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+.bo-review { margin-left: auto; color: var(--_sub); font-variant-numeric: tabular-nums; }
+.bo-notice { margin: 0; padding: 8px 12px; background: #5a3d10; color: #ffe9bd; }
+.bo-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.bo-view { position: absolute; inset: 0; }
+.bo-view canvas { display: block; touch-action: none; cursor: pointer; }
+.bo-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bo-tag { position: absolute; left: 0; top: 0; }
+.bo-root .bo-tag button { pointer-events: auto; display: flex; gap: 7px; white-space: nowrap; font-size: 13px; padding: 3px 9px; background: rgba(13, 20, 27, .86); }
+.bo-tag span { color: var(--_good); font-variant-numeric: tabular-nums; }
+.bo-tag.bad span { color: var(--_bad); }
+.bo-tag[data-status=testing] span { color: var(--_glow); }
+.bo-armed .bo-tag button { cursor: crosshair; }
+.bo-hint { position: absolute; left: 12px; bottom: 12px; margin: 0; max-width: min(60%, 520px); padding: 5px 10px; border-radius: 6px; background: rgba(13, 20, 27, .8); font-size: 14px; pointer-events: none; }
+.bo-toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; max-width: 90%; padding: 8px 14px; border-radius: 6px; background: var(--_text); color: var(--_bg); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 3; }
+.bo-toast.on { opacity: 1; }
+.bo-pad { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
+.bo-root .bo-pad button { height: 44px; padding: 0; background: rgba(13, 20, 27, .8); touch-action: none; user-select: none; }
+.bo-pad-f { grid-column: 2; } .bo-pad-l { grid-column: 1; grid-row: 2; } .bo-pad-b { grid-column: 2; grid-row: 2; } .bo-pad-r { grid-column: 3; grid-row: 2; }
+.bo-panel { position: absolute; z-index: 2; top: 0; right: 0; bottom: 0; width: min(400px, 100%); overflow-y: auto; padding: 14px 16px 20px; background: var(--_panel); border-left: 1px solid var(--_line); font-size: 15px; }
+.bo-panel header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bo-panel h3 { margin: 0; font-size: 18px; }
+.bo-panel h4 { margin: 18px 0 6px; font-size: 15px; }
+.bo-panel p { margin: 8px 0; overflow-wrap: anywhere; }
+.bo-panel .bo-sub { color: var(--_sub); font-size: 14px; }
+.bo-screen-title { font-weight: 600; font-size: 17px; }
+.bo-row { display: grid; grid-template-columns: 1fr 130px 44px; gap: 10px; align-items: center; margin: 7px 0; }
+.bo-row input { width: 100%; accent-color: var(--_glow); }
+.bo-row input[type=number], .bo-panel textarea { background: var(--_bg); border: 1px solid var(--_line); border-radius: 6px; padding: 7px 9px; }
+.bo-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.bo-panel textarea { width: 100%; resize: vertical; margin-bottom: 6px; }
+.bo-chat { padding: 7px 11px; border-radius: 8px; width: fit-content; max-width: 88%; background: var(--_bg); }
+.bo-chat.bo-me { margin-left: auto !important; background: #2b4154; }
+.bo-changes ul { margin: 0 0 10px; padding-left: 20px; }
+.bo-actions { display: flex; gap: 8px; }
+.bo-svg { display: block; width: 100%; height: auto; margin: 6px 0; background: var(--_bg); border-radius: 8px; }
+.bo-svg text { fill: var(--_text); font-size: 11px; pointer-events: none; }
+.bo-svg circle { --on: 0; fill: color-mix(in srgb, var(--_glow) calc(var(--on) * 100%), #3d5b70); filter: drop-shadow(0 0 calc(var(--on) * 7px) var(--_glow)); transition: fill .2s; }
+.bo-svg line { --on: 0; --c: var(--_glow); stroke: color-mix(in srgb, var(--c) calc(var(--on) * 100%), #35505f); transition: stroke .2s; }
+.bo-svg line.neg { --c: var(--_bad); stroke-dasharray: 5 3; }
+.bo-svg line.sel { stroke: var(--_text); }
+.bo-svg line.hit { stroke: transparent; stroke-width: 12; cursor: pointer; }
+@media (max-width: 640px) { .bo-root .bo-tag button { flex-direction: column; gap: 0; align-items: center; font-size: 12px; line-height: 1.3; padding: 2px 6px; } .bo-panel { top: auto; width: 100%; height: 62%; border-left: 0; border-top: 1px solid var(--_line); } .bo-review { margin-left: 0; } .bo-hint { max-width: calc(100% - 175px); } }
+@media (prefers-reduced-motion: reduce) { .bo-root * { transition: none !important; } }
+/* 앱의 작업실을 옮겨 오며 더한 것: 파트가 있는 큰 방, 말풍선, 지금 하는 일. */
+.bo-bar [aria-pressed=true] { border-color: var(--_glow); color: var(--_glow); }
+.bo-stamp { margin-left: auto; color: var(--_sub); font-size: 14px; }
+.bo-stamp::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--_sub); }
+.bo-stamp.live::before { background: var(--_bad); }
+.bo-stamp:not([hidden]) + .bo-review { margin-left: 6px; }
+.bo-root .bo-tag button { flex-direction: column; align-items: center; gap: 0; border-radius: 9px; line-height: 1.3; padding: 3px 8px 4px; }
+.bo-tag i { font-style: normal; font-size: 11.5px; color: var(--_sub); }
+.bo-tag i:empty, .bo-tag span:empty { display: none; }
+.bo-tag i + span { font-size: 11.5px; }
+.bo-tag b::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #6f819b; vertical-align: 1px; }
+.bo-tag[data-mood=work] b::before { background: var(--_glow); box-shadow: 0 0 7px var(--_glow); }
+.bo-tag[data-mood=done] b::before { background: var(--_good); }
+.bo-tag[data-status=testing] b::before { background: var(--_glow); }
+.bo-tag.staff span { color: var(--_sub); }
+.bo-tag.staff[data-mood=work] span { color: var(--_glow); }
+.bo-tag[data-mood=work] button, .bo-tag.picked button { border-color: var(--_glow); }
+.bo-tag.staff button { border-style: dashed; }
+.bo-tag[data-status=empty] button { opacity: .7; }
+.bo-bubble { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: min(240px, 80%); margin: 0; padding: 8px 12px; border-radius: 13px; background: var(--_text); color: var(--_bg); font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 6px 18px #0006; }
+.bo-bubble b { display: block; font-size: 12px; opacity: .65; }
+.bo-panel .bo-more { margin: 5px 0; font-size: 14px; }
+.bo-view { container-type: size; }
+.bo-stage { container-type: inline-size; }
+@container (max-width: 700px) { .bo-root .bo-tag button { font-size: 12px; padding: 2px 6px 3px; } .bo-tag i, .bo-tag i + span { font-size: 10.5px; } }
+@container (max-width: 520px) { .bo-root .bo-tag button { font-size: 11px; padding: 1px 4px 2px; } .bo-tag i, .bo-tag i + span { font-size: 10px; letter-spacing: -.05em; } .bo-tag b::before { width: 5px; height: 5px; margin-right: 3px; } .bo-bubble { font-size: 12.5px; max-width: 200px; } }
+@media (max-width: 640px) { .bo-stamp { margin-left: 0; } }
+.bo-brain { position: relative; height: 270px; margin: 8px 0 4px; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #14264a, #070d1a 75%); touch-action: none; cursor: grab; }
+.bo-brain canvas { display: block; }
+.bo-brain small { position: absolute; left: 10px; bottom: 7px; color: var(--_sub); font-size: 11.5px; pointer-events: none; }
+@container (max-width: 330px) { .bo-tag i, .bo-tag i + span:not(:empty), .bo-tag b::before { display: none; } .bo-root .bo-tag button { font-size: 9.5px; letter-spacing: -.07em; padding: 0 3px 1px; } }

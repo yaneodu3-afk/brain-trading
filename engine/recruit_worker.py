@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np                                                                       # noqa: E402
 
-from engine import assets, rewards, school as S, team as T                               # noqa: E402
+from engine import assets, evolve as E, rewards, school as S, team as T                               # noqa: E402
 
 AHEAD, BACK = 5, 128
 
@@ -83,10 +83,15 @@ def main():
     team = {k: np.array(f['w']) for k, f in seats.items() if f}
     result = dict(event='result', cards=[], duels=[], day=g['days'][-1], forecast=model is not None)
     P = S.periods(g)
+    evo, program = ask.get('evo'), (ask.get('evo') or {}).get('program', 'breed')
+    paper = next((p for p in evo['papers'] if p['id'] == evo['lead']), None) if evo else None
+    if evo:       # every line-up trades the closes that came since the last round
+        result['main'] = E.forward(evo['main'], team, g, sense, config)
+        result['books'] = {p['id']: E.forward(evo['books'][p['id']], {k: np.array(f['w']) for k, f in evo['rosters'][p['id']].items()}, g, sense, config) for p in evo['papers']}
 
     # Those who passed an examination before come first.
     for a in ask['waiting']:
-        card = S.exam(a['passes']+1, a['seat'], np.array(a['w']), team, g, sense, config)
+        card = S.exam(a['passes']+1, a['seat'], np.array(a['w']), team, g, sense, config, paper)
         out(event='exam', seat=a['seat'], fly=a['id'], name=a['name'], card=card)
         result['cards'].append([a['id'], card])
         if card['passed'] and a['passes']+1 >= S.PASSES:
@@ -112,14 +117,17 @@ def main():
         if time.monotonic()-last[0] > 1.5:
             last[0] = time.monotonic()
             out(event=kind, seat=key, **new, **row)
-    w, notes = S.train(key, team, g, sense, config, seeds, ask['seconds'], rng, say)
-    if key == 'study' and model is None:
-        w[T.WIDTH['study']*T.HIDDEN-2*T.HIDDEN:T.WIDTH['study']*T.HIDDEN] = 0      # it was taught without the forecast, so it must not listen to one later
+    w, notes = S.train(key, team, g, sense, config, seeds, ask['seconds'], rng, say, program)
+    if key == 'forecast' and model is None:
+        w[:2*T.HIDDEN] = 0      # it was taught without the forecast, so it must not listen to one later
     result.update(w=lean(w), notes=notes)
     result['fits'] = bool(notes['score'] > notes['base'])
-    card = S.exam(1, key, w, team, g, sense, config)
+    card = S.exam(1, key, w, team, g, sense, config, paper)
     out(event='exam', seat=key, fly=new['fly'], name=new['name'], card=card)
     result['card'] = card
+    if evo:
+        out(event='papers', seat=key, **new)
+        result['grades'] = {p['id']: round(S.grade(p, key, w, {**{k: np.array(f['w']) for k, f in evo['rosters'][p['id']].items()}}, g, sense, config), 5) for p in evo['papers']}
     if key not in team:
         team[key] = w
 

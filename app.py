@@ -40,7 +40,12 @@ ASSETS={'/join':('join.html','text/html'),'/join.js':('join.js','text/javascript
         '/studio.css':('studio.css','text/css'),'/studio.js':('studio.js','text/javascript'),
         '/neural.js':('neural.js','text/javascript'),
         '/mybrain.js':('mybrain.js','text/javascript'),'/mybrain.css':('mybrain.css','text/css'),'/male-cns.png':('male-cns.png','image/png'),
-        '/fly.svg':('fly.svg','image/svg+xml')}
+        '/fly.svg':('fly.svg','image/svg+xml'),'/cash-office.js':('cash-office.js','text/javascript'),
+        **{'/office/'+name:('office/'+name,'text/css' if name.endswith('.css') else 'text/javascript') for name in
+           ('src/office.css','src/office.js','src/scene.js','src/circuit.js','src/review.js','src/brain.js','vendor/three.module.js','vendor/three.core.js',
+            'vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js','vendor/SkeletonUtils.js')},
+        **{'/office/'+name:('office/'+name,{'jpg':'image/jpeg','png':'image/png','gltf':'model/gltf+json','bin':'application/octet-stream'}[name.rpartition('.')[2]]) for name in
+           ('brain/neurons.bin','brain/surface.bin','brain/branches.bin',*(f'people/p{i}{end}' for i in range(6) for end in ('.gltf','.bin','-body.jpg','-head.jpg','-hair.png') if (i,end)!=(4,'-hair.png')))}}
 
 
 COOKIE='brain_member'
@@ -93,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Disposition','attachment; filename="'+name+'"')
         self.send_header('Content-Type', kind+'; charset=utf-8')
         self.send_header('Content-Length',str(len(data)))
-        self.send_header('Cache-Control','private, max-age=86400' if kind=='image/png' else 'no-store')
+        self.send_header('Cache-Control','private, max-age=86400' if kind in ('image/png','image/jpeg','model/gltf+json','application/octet-stream') else 'no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','no-referrer')
         photo=' '.join('https://'+host for host in PHOTO_HOSTS)

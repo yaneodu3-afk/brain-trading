@@ -39,7 +39,7 @@ else
   # 넣을 것만 이름으로 적는다. state, .env, 투자 두뇌, League 가중치는 여기에 없다.
   mkdir -p "$to/engine" "$to/web" "$to/docs" "$to/models"
   cp "$root/app.py" "$to/"; cp "$root"/engine/*.py "$to/engine/"
-  cp "$root"/web/*.{html,css,js,svg,png} "$to/web/"
+  cp "$root"/web/*.{html,css,js,svg,png} "$to/web/"; cp -R "$root/web/office" "$to/web/"
   cp "$root/docs/overview.svg" "$root/docs/features.html" "$to/docs/"
   cp "$root/models/fafb783.npz" "$root/models/LICENSE.fly-trader" "$to/models/"
   cp "$here/출처와 라이선스.txt" "$to/"; echo 1 > "$to/PUBLIC_EDITION"

@@ -15,7 +15,7 @@
   '손실 관리: 앉은 뒤 팀이 고점에서 5% 잃으면 가장 크게 깎은 초파리의 목소리를 절반으로 줄이고, 7.5%면 자리에서 내립니다. 밀레니엄의 방식으로 언론에 보도된 숫자입니다.',
   '같은 지난 시세로 계속 시험하면 운 좋은 초파리가 섞입니다. 그래서 자리에 앉았다고 앞으로도 번다는 뜻은 아닙니다.'])how.append(el('p','',t));
  const src=el('p');for(const [t,u] of [['JP모건','https://www.jpmorganchase.com/careers/explore-opportunities/programs/markets-fulltime-analyst'],['포인트72','https://point72.com/point72-academy/'],['손실 한도 보도','https://www.efinancialcareers.com/news/millennium-hedge-fund-jobs']]){const a=el('a','',t+' ↗');a.href=u;a.target='_blank';a.rel='noopener noreferrer';src.append(a,' ')}how.append(src);
- side.append(toggle,seats,facts);grid.append(cam,side);host.append(head,grid,how);
+ side.append(toggle,seats,facts);const better=el('div','schoolSelf');grid.append(cam,side);host.append(head,grid,better,how);
  const room=FlyRoom(cam,STOPS.map(([sign,under])=>({sign,under})),{bench:'다음 시험을 기다리는 자리'});
  let S=null,me=null,lined=[],after=0,log=[],timer=null,show=[],n=0,turned=false;
  const color=k=>S.seats.findIndex(s=>s.key===k),role=k=>S.seats[color(k)]?.role||'';
@@ -36,6 +36,7 @@
    case 'seat':i=7;text=e.temp?`${role(e.seat)} 자리에 임시로 앉아요.`:`${role(e.seat)} 자리의 주인이 됐어요!`;word=e.temp?'임시':'착석';mood='done';break;
    case 'cut':i=0;text='팀이 고점에서 5% 넘게 잃어 목소리가 절반이 됐어요.';word='감봉';break;
    case 'out':i=0;text='팀이 고점에서 7.5% 넘게 잃어 자리에서 내려왔어요.';word='퇴장';break;
+   case 'fired':i=0;text=e.card.by==='hand'?'실전 매매 화면에서 내보내 자리를 떠났어요.':'성과 점검 기준에 못 미쳐 자리에서 내려왔어요.';word='퇴장';break;
    default:return false}
   goto(f,i);room.mood(f,word,mood);room.hush();room.speak(f,text);room.look(f);room.title(`${e.name} · ${STOPS[i][0]}`);return true;
  }
@@ -53,21 +54,28 @@
  room.onpick=f=>{if(!f)return replay();const s=S.seats.find(x=>x.waiting.some(w=>w.name===f.name)||x.fly?.name===f.name);room.info.replaceChildren(el('b','',f.name),el('p','',f.info?`${role(f.info.seat)} 지원 · 시험 ${f.info.passes}번 통과`:s?`${s.role} 자리`:'이번에 지원한 초파리입니다.'))};
  room.onview=on=>on?replay():clearTimeout(timer);
  function board(){
-  seats.replaceChildren(...S.seats.map((s,i)=>{const d=el('div','seat c'+i),f=s.fly,dots=el('span','dots');for(let k=0;k<3;k++)dots.append(el('i',f&&f.passes>k?'on':''));
+  seats.replaceChildren(...S.seats.map((s,i)=>{const d=el('div','seat c'+i%8),f=s.fly,dots=el('span','dots');for(let k=0;k<3;k++)dots.append(el('i',f&&f.passes>k?'on':''));
    const t=el('div');t.append(el('b','',s.role),el('small','',f?`${f.name} · ${f.passes>=3?'정식':'임시'}${s.cut<1?' · 목소리 절반':''}`:'빈자리'));d.append(t,dots);
    dots.setAttribute('role','img');dots.setAttribute('aria-label',`시험 ${f?.passes||0}번 통과`);if(s.waiting.length)d.append(el('em','',`도전자 ${s.waiting.length}`));return d}));
+ }
+ // What the office changed about itself, and why. Numbers come from pretend trading on closes that arrived after the flies were chosen.
+ function self(e){
+  if(!e)return;better.replaceChildren(el('h3','','스스로 고치기'),el('p','sub',`시험지 네 장이 저마다 팀을 꾸려 새 시세로 모의 매매를 합니다. 가장 앞선 시험지의 팀이 본팀입니다. 본팀이 최고점을 새로 쓰면 꼴찌 시험지를 버리고, 고점에서 30% 내려오면 초파리, 시험지, 학습 방식을 모두 바꿉니다.`));
+  const line=(a,b,c)=>{const d=el('div','line'),l=el('span','',a);l.append(el('small','',b));d.append(l,el('b',c>0?'positive':c<0?'negative':'',c==null?'기다리는 중':crewPct(c)));return d};
+  better.append(line('본팀 모의 계좌',e.closes?`새 종가 ${e.closes}번 · 고점에서 ${crewPct(e.fall)} · 학습 방식 ${e.program}`:`새 종가를 기다리는 중 · 학습 방식 ${e.program}`,e.closes?e.gain:null),...e.papers.map(p=>line(`${p.lead?'지금 쓰는 시험지':'겨루는 시험지'} · ${p.gen}대째`,p.text,p.closes?p.gain:null)),...e.log.slice(-4).reverse().map(l=>el('p','sub',`${l.day} ${l.text}`)));
  }
  function take(d){
   S=d;const fresh=d.journal;log=[...log,...fresh].slice(-160);after=d.seq;on.checked=d.on;
   state.className='pill'+(d.on?' on':'');state.textContent=d.busy?'육성 중':d.on?`다음 시험까지 ${Math.floor(d.wait/60)}분 ${d.wait%60}초`:'쉬는 중';
-  const p=d.passes;facts.textContent=d.applicants?`지금까지 ${d.applicants.toLocaleString()}마리가 지원해 1차 ${p[0]}, 2차 ${p[1]}, 3차 ${p[2]}마리가 통과했습니다. 실력이 없어도 세 번 다 통과했을 수는 약 ${d.byluck}마리입니다. 자리 대결은 도전자가 ${d.duels[0]}번 이기고 ${d.duels[1]}번 졌습니다.`:'아직 지원한 초파리가 없습니다. 켜면 몇 분 안에 여덟 자리가 임시로 찹니다.';
+  const p=d.passes;facts.textContent=d.applicants?`지금까지 ${d.applicants.toLocaleString()}마리가 지원해 1차 ${p[0]}, 2차 ${p[1]}, 3차 ${p[2]}마리가 통과했습니다. 실력이 없어도 세 번 다 통과했을 수는 약 ${d.byluck}마리입니다. 자리 대결은 도전자가 ${d.duels[0]}번 이기고 ${d.duels[1]}번 졌습니다.`:'아직 지원한 초파리가 없습니다. 켜면 15분쯤 안에 열여섯 자리가 임시로 찹니다.';
   if(d.issue)facts.textContent+=' '+d.issue;
+  self(d.evo);
   board();line();
   const x=d.step;
   if(d.busy){turned=false;clearTimeout(timer);room.stamp('실시간',true);
    if(x.event==='forecast'){room.title('예측 모델 준비');room.hush();state.textContent=`예측 모델 준비 ${Math.round(100*x.done/x.total)}%`}
    else if(x.event==='prices'||!x.event)room.title('시세 받는 중');
-   else if(x.event==='synergy'){room.hush();room.title('여덟 마리의 시너지 계산')}
+   else if(x.event==='synergy'){room.hush();room.title('초파리들의 시너지 계산')}
    else if(x.name){const last=x.event==='exam'||x.event==='duel'?[...log].reverse().find(e=>e.kind===x.event&&e.fly===x.fly):null;tell(last||x)}
   }else if(!turned){turned=true;const from=log.findLastIndex(e=>e.kind==='apply');show=from<0?[]:log.slice(from);n=0;room.stamp(show.length?'지난 차례 다시 보기 '+show[0].at.slice(11,16):'기록 대기');if(!show.length)room.title('첫 지원자를 기다리는 중');else if(room.calm())tell(show.at(-1));else replay()}
  }

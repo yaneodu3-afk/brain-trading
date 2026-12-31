@@ -1,6 +1,6 @@
 # Brain trading · 초파리 트레이딩
 
-초파리 여덟 마리가 한 팀이 되어 코인, 채권, 주식을 두고 의견을 모으는 Mac용 공부·모의투자 앱입니다. 5분마다 새 초파리가 지원해 교육받고 시험을 보고, 앉아 있는 초파리와 겨룹니다. 그 모습을 카메라로 볼 수 있습니다.
+초파리 열여섯 마리가 한 팀이 되어 코인, 채권, 주식을 두고 의견을 모으는 Mac용 공부·모의투자 앱입니다. 5분마다 새 초파리가 지원해 교육받고 시험을 보고, 앉아 있는 초파리와 겨룹니다. 그 모습을 카메라로 볼 수 있습니다.
 
 **이 판은 실제 주문이 잠겨 있습니다.** 공부와 모의투자용이며 투자 권유가 아닙니다. 지난 시세의 성적은 앞으로의 수익을 보장하지 않습니다.
 
@@ -23,7 +23,11 @@ python3 -m venv .venv
 ## 할 수 있는 것
 
 - **초파리 육성 센터** (`/arena`): 교과서 규칙 교육, 모의 거래, 순환 근무, 서로 다른 기간의 시험 세 번, 자리 대결. 시험을 통과하지 않은 초파리는 ‘임시’로 표시합니다.
-- **작업실** (`/cash`): 여덟 마리가 낸 의견과 신경망의 실제 계산, 자리마다 켜고 끄기와 목소리 크기, 시너지.
+- **3D 사무실** (`/cash`): 열여섯 마리가 낸 의견과 신경망의 실제 계산, 자리마다 켜고 끄기와 목소리 크기, 시너지. 머리 위의 뇌는 Janelia Male CNS의 실제 신경 536개 모양입니다.
+- **스스로 고치기**: 시험지 네 장이 저마다 팀을 꾸려 새로 들어온 종가로 모의 매매를 합니다. 최고점을 새로 쓰면 꼴찌 시험지를 버리고, 고점에서 30% 내려오면 초파리, 시험지, 학습 방식을 모두 바꿉니다.
+- **모의 연구 서버** (`cloud/`): 노트북을 꺼도 서버에서 시세를 받아 초파리들의 제안을 단독과 조합으로 시험합니다. 주문 기능과 키가 없습니다. 설치는 `docs/맥북을 꺼도 돌리기.md`에 있습니다.
+
+지난 시세에서 이 팀이 그냥 보유보다 낫다는 증거는 없습니다(네 구간 평균: 열여섯 마리 +10.0% ±8.6, 그냥 보유 +17.2%).
 - **시냅스 보상회로** (`/synapse`): 입력, 출력, 보상을 선으로 이어 무엇에 이끌리고 피할지 정합니다. 문장으로도 바꿀 수 있습니다.
 - **초파리 관찰실** (`/observe`), 7일 자동 모의투자, 내 모의 계좌, 기업 검색.
 
@@ -46,6 +50,7 @@ Claude는 [앤트로픽 콘솔](https://platform.claude.com/settings/keys)에서
 
 ## 출처
 
+- 뇌 모양: [Janelia FlyEM Male CNS v1.0](https://male-cns.janelia.org/) (CC BY 4.0, 가지와 구역 모델을 솎아 씀). 인물: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT). 3D: [three.js](https://threejs.org) 0.188.0 (MIT)
 - 신경 연결: [FlyWire FAFB v783](https://codex.flywire.ai/), 뇌 그림: [Janelia Male CNS](https://male-cns.janelia.org/) (CC BY 4.0)
 - 학습 수식: [bryceweiner/fly-trader](https://github.com/bryceweiner/fly-trader)(MIT), [nftechie/stonkfly](https://github.com/nftechie/stonkfly)(MIT)
 - 내부자 공시: [ZipLime/insider-trading](https://huggingface.co/datasets/ZipLime/insider-trading)(Apache-2.0, 원본 SEC Form 4). 시세: 업비트와 Yahoo Finance의 공개 시세

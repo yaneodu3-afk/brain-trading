@@ -71,14 +71,17 @@ class Arithmetic(unittest.TestCase):
         mask, value = team.coalitions(t, self.g, self.sense, self.config, 300, 600)
         whole = np.log1p(team.simulate(self.g, 300, 600, config=self.config, **team.lineup(t, self.sense, self.config))['daily']).sum()
         self.assertAlmostEqual(value[255], whole)
-        for seat in ('risk', 'judge', 'rules'):
+        names = [*team.SUBJECTS, 'judge']
+        for seat in ('risk', 'judge', 'rules'):            # a whole subject leaves together
             off = team.settings()
-            off[seat]['on'] = False
+            for k in team.KEYS:
+                if team.SUBJECT.get(k, k) == seat:
+                    off[k]['on'] = False
             left = np.log1p(team.simulate(self.g, 300, 600, config=off, **team.lineup(t, self.sense, off))['daily']).sum()
-            self.assertAlmostEqual(value[255-(1 << team.KEYS.index(seat))], left, msg=seat)
+            self.assertAlmostEqual(value[255-(1 << names.index(seat))], left, msg=seat)
         quiet = team.settings()
-        quiet['chart']['voice'] = 0
-        self.assertAlmostEqual(np.log1p(team.simulate(self.g, 300, 600, config=quiet, **team.lineup(t, self.sense, quiet))['daily']).sum(), value[255-8])
+        quiet['chart']['voice'] = quiet['swing']['voice'] = 0
+        self.assertAlmostEqual(np.log1p(team.simulate(self.g, 300, 600, config=quiet, **team.lineup(t, self.sense, quiet))['daily']).sum(), value[255-(1 << names.index('chart'))])
         self.assertTrue(team.valid(quiet))
         for bad in ({}, None, dict(quiet, chart=dict(on=1, voice=1, off=[])), dict(quiet, chart=dict(on=True, voice=300, off=[])), dict(quiet, filings=dict(on=True, voice=9, off=[0, 1, 2])), dict(quiet, x=1), dict(quiet, chart=dict(on=True, voice=5, off=[0, 0]))):
             self.assertFalse(team.valid(bad))
@@ -120,7 +123,7 @@ class Arithmetic(unittest.TestCase):
     def test_synergy_adds_up(self):
         t = eight(4)
         y = school.synergy(t, self.g, self.sense, self.config)
-        self.assertEqual(set(y['share']), set(team.KEYS))
+        self.assertEqual(set(y['share']), {*team.SUBJECTS, 'judge'})
         if y['tool']:
             self.assertAlmostEqual(sum(y['share'].values()), float(np.log1p(y['total'])), 2)
             self.assertEqual(len(y['pairs']), 28)
@@ -226,7 +229,7 @@ class Desk(unittest.TestCase):
         silent = {k: dict(on=k == 'judge', voice=100, off=[]) for k in team.KEYS}
         with self.assertRaises(MarketError):
             self.office.handle(dict(action='set', config=silent))
-        for text, seat, want in (('뉴스 위험은 꺼 줘', 'risk', (False, 100)), ('차트 지표 150', 'chart', (True, 150)), ('거시경제를 더 크게', 'macro', (True, 150)), ('논문은 조용히', 'study', (True, 50))):
+        for text, seat, want in (('급락 감시는 꺼 줘', 'risk', (False, 100)), ('추세 150', 'chart', (True, 150)), ('코인 시장을 더 크게', 'crypto', (True, 150)), ('추세 규칙은 조용히', 'study', (True, 50)), ('돌파 규칙은 꺼 줘', 'break', (False, 100))):
             c = self.office.handle(dict(action='say', text=text, config=team.settings()))['config']
             self.assertEqual((c[seat]['on'], c[seat]['voice']), want, text)
             self.assertEqual({k: v for k, v in c.items() if k != seat}, {k: v for k, v in team.settings().items() if k != seat})
