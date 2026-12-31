@@ -1,0 +1,11 @@
+.venv*/
+state/
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+output/
+vendor/
+models/league-*.npz
+models/en_ko/

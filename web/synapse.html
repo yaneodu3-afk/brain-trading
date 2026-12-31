@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>시냅스 보상회로 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/market.css">
+<link rel="stylesheet" href="/crew.css">
+<link rel="stylesheet" href="/synapse.css">
+<script defer src="/session.js"></script>
+<script defer src="/crew.js"></script>
+<script defer src="/synapse.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/arena">10분 시험장 ↗</a>
+</nav></header>
+<main>
+  <div class="title"><h1>시냅스 보상회로</h1><span class="pill" id="state">불러오는 중</span></div>
+  <div id="error" role="alert" hidden></div>
+  <section class="card circuit">
+    <div class="pair when"><label for="days">신호 뒤 <select id="days"></select> 수익률로 재요</label></div>
+    <p class="hint" id="hint">왼쪽에서 선을 고르고 가운데, 오른쪽을 누르면 선이 옮겨 붙어요. 점을 끌어도 됩니다.</p>
+    <div class="board" id="board">
+      <div class="col"><h2>입력</h2><div id="ins"></div><button type="button" id="add">선 하나 더</button></div>
+      <div class="col"><h2>출력</h2><div id="outs"></div></div>
+      <div class="col"><h2>보상</h2><div id="pays"></div></div>
+      <svg id="wires" aria-hidden="true"></svg>
+    </div>
+    <div class="one" id="one" aria-live="polite">
+      <div class="pair"><h3 id="oneTitle"></h3><button type="button" class="clear" id="cut">이 선 지우기</button></div>
+      <p id="oneText"></p>
+      <label class="force" for="level"><span id="levelName">보상 세기</span><input id="level" type="range" min="0" max="100" step="5"><b id="levelText"></b></label>
+      <p class="sub" id="oneLast" hidden></p>
+      <div id="ideas" role="group" aria-label="추천 입력"></div>
+    </div>
+    <div class="dock">
+      <div class="pair ends"><a class="action secondary" id="back" href="/arena">← 뒤로가기</a><button type="button" class="action" id="apply" disabled>적용 →</button></div>
+      <div id="done" role="status" hidden></div>
+      <div id="reply" aria-live="polite" hidden><p id="asked"></p><div id="said"></div><button type="button" class="clear" id="undo">되돌리기</button></div>
+      <form id="tell" autocomplete="off"><input id="words" maxlength="350" aria-label="AI에게 명령" placeholder="AI에게 명령" required enterkeyhint="send">
+        <button aria-label="보내기" id="send"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12 20.5 4l-3 16-5.6-5.3L3.5 12Zm8.4 2.7L20.5 4"/></svg></button></form>
+      <div id="samples"></div>
+      <div id="ai"></div>
+    </div>
+  </section>
+  <section class="card light">
+    <h2>회로가 하는 일</h2>
+    <p>적용한 회로는 다음 10분 시험부터 씁니다. 입력은 초파리의 새 입력 신경이 되어 신호가 켜지면 불이 들어옵니다. 신호 다음 거래일 종가에 샀다고 보고, 수수료를 뺀 결과가 출력 칸에 닿으면 보상을 줍니다.</p>
+    <p>식량은 점수를 더하고, 번식은 자손을 늘리고, 고통은 점수를 깎고, 사망은 그 자리에 많이 들어간 초파리부터 자손을 남기지 못하게 합니다. 채점 기준은 그대로이고, 지금 쓰는 판과 실제 매매도 바뀌지 않습니다.</p>
+    <p>내부자 신호는 Finviz가 보여 주는 것과 같은 SEC 공시(Form 4)를 공개 자료에서 자동으로 받아 씁니다. 하루 1만 달러가 넘는 거래만 보고, 공시가 나온 다음 거래일부터 압니다. 이 신호를 쓰면 내부자 매수가 잦은 미국 주식 12개가 시험에 더해집니다.</p>
+  </section>
+  <p class="credit">FlyWire FAFB v783 부분 회로 · <a href="https://github.com/nftechie/stonkfly" target="_blank" rel="noopener noreferrer">stonkfly</a> 학습 수식(MIT) · 내부자 공시 <a href="https://huggingface.co/datasets/ZipLime/insider-trading" target="_blank" rel="noopener noreferrer">ZipLime</a>(Apache-2.0)</p>
+</main>
+</body>
+</html>

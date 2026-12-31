@@ -1,0 +1,27 @@
+main{width:min(1080px,100% - 50px);margin:34px auto 60px}.layout{display:grid;grid-template-columns:minmax(290px,345px) minmax(0,1fr);gap:22px;align-items:start}
+.badge{color:#1756bb;font-size:14px;font-weight:650;background:#e6efff;border-radius:22px;padding:7px 14px}
+.card{padding:25px 26px}
+label,legend,summary{display:block;font-size:15px;font-weight:680}form>label:not(:first-child),fieldset,details{margin-top:22px}
+.money{display:flex;align-items:center;gap:4px;border-bottom:2px solid #cbd9ed;padding:6px 0;color:#17253e;margin-bottom:12px}.money:focus-within{border-color:#245be3}
+.money b{font-size:21px}input,select{width:100%;min-width:0;font:inherit;color:inherit;letter-spacing:-.02em;border-radius:11px;background:#fff;border:1px solid #d6dfed;padding:12px;font-weight:580}
+.money input{font-size:31px;font-weight:740;border:none;padding:0;outline:none;letter-spacing:-.045em}select,#custom input{font-size:15px;margin-top:9px}#custom input{letter-spacing:0}
+.options{display:flex;gap:6px;width:100%}.options button{min-width:0;flex:1 1 auto;border-radius:10px;min-height:39px;font-size:14px;background:#f0f3f8;color:#536686;padding:0 7px}
+.options button[aria-pressed=true]{background:#e6efff;color:#174dc8;box-shadow:inset 0 0 0 1px #b2cbff}
+fieldset{border:0;padding:0;margin-inline:0;min-width:0}legend{padding:0;margin-bottom:9px}#units button{flex-basis:50%}
+summary{cursor:pointer;color:#556783;font-size:14px;display:list-item}form .action{margin-top:22px}#account .action{margin-top:15px;font-size:15px;padding:12px}
+.fees{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.fees label{font-weight:550;font-size:13px}.fees input{margin-top:4px;padding:7px}
+.result{padding:28px 30px}.result h2{font-size:17px}#range,.dates,#state,#source,#fx,.note p,.stock p,#explain{font-size:13px;color:#63738c}
+.total{justify-content:flex-start;align-items:baseline;gap:14px;flex-wrap:wrap;row-gap:0;margin-top:12px}.total b{font-size:18px}
+.chart{position:relative;height:215px;margin-top:15px}.chart svg{width:100%;height:100%;display:block;overflow:visible;touch-action:pan-y}
+#cursor{display:block;height:24px;position:absolute;top:0;left:0;font-size:13px;color:#4d617c;font-weight:600;pointer-events:none}
+.dates{margin:4px 0 20px}
+.metrics{background:#f5f8fc;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:17px 18px;border-radius:14px;font-size:13px;color:#64758b}
+.metrics b{display:block;font-size:16px;letter-spacing:-.025em;color:#182842;margin-top:4px}
+#explain,.note p,#fx:not(:empty){margin-top:10px}.stock{padding:16px 0;border-bottom:1px solid var(--line)}.stock p{margin-top:6px}.stock span{color:#738097;font-size:13px;font-weight:500}
+.stock a,#fx a,#source a{color:#265cbd;text-decoration:underline;text-underline-offset:3px}#state:empty,#fx:empty{display:none}#state{margin-top:10px}
+#account p{line-height:1.6;margin:10px 0}#account .pair{font-size:14px;margin-top:12px;flex-wrap:wrap}#account .metric{font-size:21px;font-weight:720;margin:10px 0;color:#102952}
+#account .detail{font-size:13px;border-top:1px solid #d3def0;padding-top:10px;line-height:1.6;white-space:pre-line}#account .clear{font-size:13px;margin-top:12px;padding:4px 0}
+.scroll{max-height:215px;overflow:auto}#account table{width:100%;font-size:12px;white-space:nowrap;text-align:right;border-spacing:0 6px}#account :is(td,th):first-child{text-align:left}#account td{padding-right:3px}
+.provider{font-size:13px;line-height:1.6}.provider input{width:auto;padding:0;vertical-align:middle;margin-right:6px}
+@media(max-width:880px){.result>.pair{flex-wrap:wrap;gap:3px}.total b{flex-basis:100%}.metrics{grid-template-columns:repeat(2,1fr)}.card{padding:22px}.layout{gap:16px}}
+@media(max-width:740px){main{width:min(520px,100% - 26px);margin-top:20px}.title{gap:8px}.badge{font-size:12px;padding:5px 9px}.layout{display:flex;flex-direction:column;align-items:stretch;gap:14px}.col{display:contents}.card{padding:19px}.result{order:1}#settings{order:2}#tracking{order:3}#breakdown{order:4}.note{order:5}.chart{height:150px;margin-top:8px}.result .total{margin-top:7px}.result h2{font-size:16px}.amount{font-size:30px}.total b{font-size:16px}.dates,#range{font-size:12px}.metrics{padding:12px 15px}.metrics b{font-size:15px}.dates{margin-bottom:12px}form>label:not(:first-child),fieldset,details{margin-top:16px}.options button{padding-inline:5px;font-size:13px}}

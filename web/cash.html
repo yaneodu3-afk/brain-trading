@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>실전 매매 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/market.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/address.css">
+<link rel="stylesheet" href="/crew.css">
+<link rel="stylesheet" href="/cash.css">
+<script defer src="/session.js"></script>
+<script defer src="/address.js"></script>
+<script defer src="/office.js"></script>
+<script defer src="/crew.js"></script>
+<script defer src="/cash.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/arena">10분 시험장 ↗</a>
+</nav></header>
+<main>
+  <div class="title"><h1>실전 매매</h1><span class="badge real">내 계좌 · 실제 돈</span></div>
+  <div id="error" role="alert" hidden></div>
+  <section class="card" id="crew"><div class="pair"><h2>초파리 여덟 마리의 작업실</h2><a class="clear" href="/arena#school">육성 센터 보기 ↗</a></div><div class="crewGrid" id="crewRoom"></div></section>
+  <div class="layout">
+    <div class="col">
+      <section class="card">
+        <h2>1. 내 계좌 연결</h2>
+        <div class="address"><p>거래소에 등록할 주소</p><div><b id="address">확인 중</b><button type="button" id="copy" hidden>복사</button></div>
+          <small>주소창의 127.0.0.1은 이 Mac 안에서 앱을 여는 번호라 거래소에 적으면 안 됩니다. 거래소는 위 번호만 봅니다. 와이파이를 바꾸거나 장소를 옮기면 이 번호가 바뀌니 그때 다시 등록하세요.</small></div>
+        <div class="line"><span>업비트<small>코인</small></span><b id="upbit">연결 안 됨</b></div>
+        <details id="upbitBox" class="keyDoor"><summary><b>업비트 연결하기</b><span>키 두 개를 붙여 넣으면 끝납니다</span></summary>
+          <form id="keys" autocomplete="off">
+            <p class="sub">업비트 웹의 마이페이지 → Open API 관리에서 <b>자산조회, 주문조회, 주문하기</b>만 켠 키를 만드세요. 출금 권한이 보이는 키는 받지 않습니다. 허용할 IP에는 위의 ‘거래소에 등록할 주소’를 붙여 넣습니다.</p>
+            <a class="bigLink" href="https://upbit.com/mypage/open_api_management" target="_blank" rel="noopener noreferrer"><b>업비트에서 키 만들기</b><span>Open API 관리 화면이 열립니다</span></a>
+            <label for="access">Access Key</label><input id="access" data-key="upbit" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" required>
+            <label for="secret">Secret Key</label><input id="secret" data-key="upbit" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="100" required>
+            <button class="action big">업비트 연결</button>
+            <p class="sub">키는 이 Mac에서 업비트로만 갑니다. 파일에 저장하지 않고 앱을 끄면 지워집니다. 채팅에 붙여 넣지 마세요.</p>
+          </form></details>
+        <button type="button" class="clear" id="disconnect" hidden>업비트 연결 끊기</button>
+        <div class="line"><span>토스증권<small>주식, 채권 ETF</small></span><b id="toss">연결 안 됨</b></div>
+        <a class="keyDoor" id="tossDoor" href="/connect"><b>토스증권 연결하기</b><span>주식과 채권 ETF를 거래할 때만 필요합니다</span></a>
+      </section>
+      <form class="card" id="arm" autocomplete="off">
+        <h2>2. 금액 정하고 시작</h2>
+        <div id="needVersion" hidden><p>실전에 쓸 판이 아직 없습니다. 10분 시험장에서 시험을 한 번 돌리면 판이 생기고, 그다음에 여기서 시작할 수 있습니다. 보통 2분 안에 끝납니다.</p><a class="action" href="/arena">10분 시험장에서 판 만들기</a></div>
+        <div id="ready">
+        <label for="version">쓸 판</label><select id="version"></select>
+        <p class="sub" id="versionNote"></p>
+        <label class="switchLine" id="followLine" hidden><input type="checkbox" id="follow" checked><span><b>이긴 초파리로 자리 바꾸기</b><small>육성 센터의 대결에서 자리가 바뀌거나 위에서 설정을 바꾸면, 다음 판단부터 실제 매매도 바뀐 여덟 마리가 합니다. 바뀌었다고 바로 팔지는 않습니다.</small></span></label>
+        <label for="budget">맡길 돈</label>
+        <div class="money"><input id="budget" type="text" value="30,000" inputmode="numeric" maxlength="13" required><b>원</b></div>
+        <div class="options" id="amounts"><button type="button" value="30000">3만</button><button type="button" value="100000">10만</button><button type="button" value="500000">50만</button><button type="button" value="1000000">100만</button></div>
+        <label for="stop">하루에 이만큼 잃으면 멈춤</label>
+        <select id="stop"><option value="2">2%</option><option value="3" selected>3%</option><option value="5">5%</option><option value="10">10%</option></select>
+        <p class="sub" id="stopNote"></p>
+        <label for="phrase">아래 칸에 ‘실제 돈으로 시작’이라고 적으세요</label>
+        <input id="phrase" class="text" maxlength="20" placeholder="실제 돈으로 시작" required>
+        <button class="action" id="start">실제 돈으로 시작</button>
+        <p class="sub">누르면 조건에 맞는 자산을 사람의 확인 없이 삽니다. 원금을 잃을 수 있습니다.</p>
+        </div>
+      </form>
+    </div>
+    <div class="col">
+      <section class="card result">
+        <div class="pair"><h2>실전 장부</h2><span class="pill" id="state">확인 중</span></div>
+        <p id="message" aria-live="polite"></p>
+        <div id="book" hidden>
+          <div class="pair total"><strong class="amount" id="equity"></strong><b id="profit"></b></div>
+          <div class="metrics"><div>맡긴 돈<b id="given"></b></div><div>산 금액<b id="spent"></b></div><div>더 살 수 있는 돈<b id="free"></b></div><div>오늘 손익<b id="today"></b></div></div>
+          <p class="sub" id="note"></p>
+          <div id="held"></div><div id="log"></div>
+        </div>
+        <div class="hands"><button type="button" class="action stop" id="halt">지금 멈추기</button><button type="button" class="action secondary" id="sell">앱이 산 것 모두 팔기</button></div>
+      </section>
+      <section class="card light">
+        <h2>돈을 지키는 장치</h2>
+        <p>맡긴 돈을 넘겨 사지 않고, 한 자산에는 최대 20%까지 넣습니다. 번 돈은 다시 투자하지 않습니다. 앱이 산 것만 팔고 원래 가진 자산은 건드리지 않습니다.</p>
+        <p>주문이 접수됐는지 확인되지 않으면 새 주문을 내지 않고 멈춥니다. 하루 손실 한도에 닿으면 새 주문을 멈추고, 가진 것은 그대로 둡니다. 가격이 갑자기 뛰면 한도보다 더 잃을 수 있습니다.</p>
+        <p>앱을 끄거나 Mac이 잠들면 매매도 멈춥니다. 다시 켜도 저절로 이어지지 않고 키부터 다시 넣어야 합니다. 10분 시험장에서 스스로 고친 판은 실전에 저절로 들어가지 않습니다. 여덟 마리 팀만, 자리 바꾸기를 켰을 때 바뀝니다.</p>
+        <p>하루 종가로 한 번 판단합니다. 코인은 매일 오전 9시 이후, 주식과 채권 ETF는 다음 정규장에 주문합니다. 미국 자산은 토스증권에 달러가 있어야 삽니다.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+main{width:min(1060px,100% - 44px);margin-top:32px}.grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr)}
+.label{font-size:14px;color:#1547bc;font-weight:650;background:#e6efff;border-radius:22px;padding:7px 13px}
+.hero{background:radial-gradient(ellipse at 50% 32%,#eaf2ff,transparent 61%),white}
+.observeLink{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#1f4bb2;background:#e4eeff;border-radius:14px;padding:12px 14px;font-weight:750;margin:0 auto 20px;font-size:15px}
+.observeLink span{font-weight:600;font-size:12px}trading-hands{margin:17px auto}.neuro{aspect-ratio:2.25}
+.hero .pair.dates{font-size:12px;color:var(--sub);text-align:left;align-items:start}.dates span:last-child{text-align:right}
+#pnl{font-size:18px}.summary{display:grid;grid-template-columns:repeat(3,1fr);background:#f4f7fd;padding:17px;border-radius:16px;margin:15px 0;color:#546481;font-size:13px}
+.summary b{display:block;font-size:19px;color:#192a4b;margin-top:2px}
+h2+dl{margin-top:13px}.trade .pair{align-items:baseline}
+#rows{margin-top:6px}.trade small,small{color:var(--sub);font-size:12px;font-weight:500}
+.trade .tag{font-size:12px;color:#435a80;flex-shrink:0;background:#edf3ff;border-radius:7px;padding:3px 7px}
+.trade .ready{color:#00705d;background:#e1f8ef}#regime{font-size:14px}
+details{margin-top:16px;font-size:13px;color:#536982}summary{cursor:pointer;font-weight:650}
+#marks{margin-top:10px}#marks .pair{padding:6px 0;font-size:14px}
+.trade a{color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:3px;margin-right:8px}
+#tick{font-size:12px}#control.secondary{background:#edf3ff;color:#2352bd}
+@media(max-width:740px){main{width:min(510px,100% - 28px);margin-top:22px}.grid{grid-template-columns:minmax(0,1fr)}.title{gap:6px}.label{font-size:12px;padding:5px 10px}h1{font-size:22px}.summary{padding:13px}.summary b{font-size:16px}.grid>.col{display:contents}.hero{order:1}#universe{order:2}#why{order:1}#funds{order:3}.grid .card:not([id]):not(.hero){order:4}#history{order:5}.grid .card.light:not([id]){order:6}.card{padding:20px 17px}.pair{gap:6px}.amount{font-size:32px}.hero .pair.dates{font-size:11px}}
+.basis{font-size:13px;color:#546481;margin:7px 0 0}
+#why h2:not(:first-child){margin-top:24px}#why p{font-size:14px;color:#465673;margin-top:7px;line-height:1.55}#whyNext p{color:#1f4bb2}
+.split{height:14px;border-radius:7px;background:#dfe6f3;overflow:hidden;margin-top:12px}.split i{display:block;height:100%;min-width:3px;background:#2f5fe0;border-radius:7px 0 0 7px}
+.splitText{margin-top:8px;font-size:13px;color:#546481;align-items:baseline}.splitText b{font-size:15px;color:#1b2b4d}.splitText>span:first-child b{color:#2352bd}.splitText>span:last-child{text-align:right}
+#whyGroups details{margin-top:0;border-bottom:1px solid #e6ecf5;padding:12px 0}#whyGroups details:last-child{border-bottom:0;padding-bottom:0}#whyGroups summary{font-size:14.5px;color:#22335a}#whyGroups summary b{float:right;font-size:12px;border-radius:7px;padding:2px 8px;background:#edf3ff;color:#435a80}
+#whyGroups .held summary b,#whyGroups .pending summary b{background:#e1f8ef;color:#00705d}#whyGroups .locked summary b{background:#ffe9e2;color:#9a3d1f}#whyGroups .data summary b,#whyGroups .rule summary b{background:#fff0d3;color:#80500e}
+#whyGroups .item{margin-top:10px;font-size:13px;line-height:1.5;color:#536982}#whyGroups .item strong{color:#22335a;font-weight:650}#whyGroups .item small{margin-left:5px}
+@media(max-width:400px){.splitText{font-size:12px}}

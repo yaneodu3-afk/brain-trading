@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>1만 원 자동투자 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<script defer src="/session.js"></script>
+<script defer src="/neural.js"></script>
+<script defer src="/invest.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/market">실제 시세 모의투자 <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+  <div class="title">
+    <h1>1만 원 자동투자</h1>
+    <div class="switch" role="group" aria-label="투자 방식">
+      <button id="practice" aria-pressed="true">모의투자</button>
+      <button id="partner" aria-pressed="false">실투자</button>
+    </div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <div class="grid">
+    <div class="col">
+      <section class="card hero">
+        <div class="pair"><b id="mode">모의투자</b><span class="pill" id="phase">확인 중</span></div>
+        <trading-hands aria-hidden="true">
+          <div class="neuro"><svg width="0" height="0" aria-hidden="true"><defs>
+            <filter id="brainAlpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.6 2.5 1.6 0 -.32"/></filter>
+          </defs></svg><img alt="" src="/male-cns.png"><canvas></canvas></div>
+        </trading-hands>
+        <p id="valueLabel">공동 투자금</p>
+        <div class="amount" id="value">10,000원</div>
+        <strong id="change" hidden></strong>
+        <p class="help" id="info">투자 상태를 확인하고 있습니다.</p>
+        <div id="actions"></div>
+        <p class="sub" id="status" aria-live="polite"></p>
+      </section>
+      <section class="card" id="wallet" hidden>
+        <div class="pair"><h2>남은 매수 한도</h2><b id="remaining"></b></div>
+        <progress id="usage" value="0" max="10000" aria-label="사용 및 예약한 매수 금액"></progress>
+        <dl>
+          <div><dt id="depositLabel">가상 투자금</dt><dd id="deposit"></dd></div>
+          <div><dt>누적 매수비용</dt><dd id="spent"></dd></div>
+          <div><dt>주문 확인 중</dt><dd id="reserved"></dd></div>
+          <div><dt>보유 현금</dt><dd id="cash"></dd></div>
+          <div><dt>보유 주식 평가액</dt><dd id="marketValue"></dd></div>
+        </dl>
+        <p class="sub">수수료와 환전 비용도 한도에 포함합니다. 매도 대금은 현금에만 추가됩니다.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card" id="intro">
+        <h2 id="stepTitle">투자 순서</h2>
+        <ol>
+          <li><b id="step1"></b><p id="stepHelp"></p></li>
+          <li><b>자동투자 시작</b><p>초파리들이 국내 8단계와 미국 9단계 원칙으로 기업을 평가합니다. 기준에 맞는 종목이 없으면 기다립니다.</p></li>
+          <li><b>한도 안에서만 주문</b><p>전체 초파리가 1만 원을 함께 씁니다. 종목당 최대 2천 원, 전체 매수는 시장 상황에 따라 최대 8천 원입니다.</p></li>
+        </ol>
+      </section>
+      <section class="card" id="activity" hidden>
+        <div class="pair"><h2>투자 현황</h2><span id="date"></span></div>
+        <p id="summary"></p>
+        <div id="holdings"></div>
+        <hr>
+        <h2 id="orderTitle">주문 기록</h2>
+        <div id="orders"></div>
+      </section>
+      <section class="card light" id="notice">
+        <h2 id="noticeTitle">모의투자 안내</h2>
+        <p id="noticeText"></p>
+        <button id="reset" hidden>모의 기록 초기화</button>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

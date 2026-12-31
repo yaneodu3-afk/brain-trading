@@ -1,0 +1,45 @@
+/* The page is a bankbook. Honey and dark brown come from a fruit fly's body, the stamp from its eye. */
+:root{--honey:#e2a233;--honey-line:#f3c876;--ink:#2a1b0b;--eye:#a3301d;--paper:#f4f8f7;--rule:#cfdedb;--soft:#5d5a50;font-family:Pretendard,"Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#e7ecea;color:var(--ink)}
+main{width:min(1140px,100% - 52px);margin:44px auto 70px}
+.defs{position:absolute}.wings{position:absolute;pointer-events:none;stroke:var(--honey-line);stroke-width:1.5;stroke-linecap:round}
+h1{font-weight:800;letter-spacing:-.06em;line-height:1.06;font-size:clamp(40px,7vw,80px)}h2{font-size:18px}
+p{color:var(--soft);font-size:16px}.small{font-size:13px;margin-top:8px}.small:empty{display:none}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.go{display:block;width:100%;background:var(--ink);color:#fff;border-radius:10px;padding:16px;font-size:17px;font-weight:700}.go:hover:enabled{background:#412b14}
+.plain{padding:9px 14px;border-radius:8px;border:1.5px solid var(--ink);font-size:14px;font-weight:700;white-space:nowrap}.plain:hover:enabled{background:var(--ink);color:#fff}
+.won{display:flex;align-items:baseline;border-bottom:2px solid var(--ink);gap:6px}.won input{width:100%;min-width:0;border:0;background:none;font-size:30px;font-weight:750;padding:6px 0;text-align:right;font-variant-numeric:tabular-nums}.won b{font-size:18px}
+.quick{display:flex;gap:6px;margin:10px 0 18px}.quick button{flex:1;padding:9px 2px;border-radius:7px;background:#0000000f;font-size:14px;font-weight:650}.quick button:hover{background:#0002}
+
+#closed{display:grid;grid-template-columns:1.15fr minmax(360px,.85fr);gap:56px;align-items:center;min-height:540px}
+.pitch p{font-size:18px;line-height:1.65;max-width:25em;margin-top:26px}
+.cover{position:relative;overflow:hidden;background:var(--honey);border-radius:10px 22px 22px 10px;padding:176px 34px 34px;box-shadow:inset 13px 0 0 #0000001c,0 24px 50px -22px #4a300b80}
+.cover .wings{width:92%;left:6%;top:-8px}.cover>*:not(.wings){position:relative}
+.cover label{display:block;font-size:14px;font-weight:700;margin-bottom:1px}.cover #name{width:100%;border:0;border-bottom:2px solid var(--ink);background:none;font-size:21px;font-weight:700;padding:6px 0;margin-bottom:20px}
+.cover .stamp{position:absolute!important;right:28px;top:26px;border:3px solid var(--eye);color:var(--eye);border-radius:50%;width:66px;height:66px;display:grid;place-items:center;font-weight:800;font-size:19px;transform:rotate(-13deg);background:var(--honey)}
+
+#opened{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:44px;align-items:start}
+.passbook{border-radius:16px;overflow:hidden;box-shadow:0 24px 50px -26px #4a300b80}
+.front{position:relative;overflow:hidden;background:var(--honey);padding:28px 34px 30px}.front>*:not(.wings){position:relative}
+.front .wings{width:430px;right:-62px;top:-34px;opacity:.85}.front p{color:var(--ink);font-weight:600;font-size:15px}
+.owner{display:flex;justify-content:space-between;gap:12px;margin-bottom:44px;font-size:17px}.owner span{font-variant-numeric:tabular-nums;font-size:14px;font-weight:650}
+#equity{font-size:clamp(40px,6.9vw,80px);margin:2px 0 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#profit{font-size:17px}#profit b{display:inline-block;background:#fff;border-radius:6px;padding:3px 8px;margin-right:7px;white-space:nowrap}
+.ledger{background:repeating-linear-gradient(var(--paper) 0 47px,var(--rule) 47px 48px);padding:0 34px 26px;border-top:2px dashed #0000002e;min-height:290px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}tr{height:48px}th{font-size:12px;font-weight:650;color:#5a716d;text-align:left}td{font-size:15px;padding:0 10px 0 0}
+th:nth-child(n+3),td:nth-child(n+3){text-align:right;padding-right:0;white-space:nowrap}td:first-child{color:#5a716d;font-size:13px;white-space:nowrap}td:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}td:nth-child(3){font-weight:700}td b{font-weight:750;margin-right:7px}
+#older{font-size:13px;line-height:48px}
+.desk>*{padding:22px 0;border-top:1.5px solid #2a1b0b33}.desk>*:first-child{padding-top:0;border:0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.line h2{font-size:23px}
+.tabs{display:flex;gap:18px;margin-bottom:8px}.tabs button{font-size:18px;font-weight:700;padding:4px 0;color:#6d6a60;border-bottom:3px solid transparent}.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--honey)}
+.own{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:16px}.own small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+#held p,#room{margin-top:8px;font-size:15px}#groups details{border-top:1px solid #2a1b0b1f;padding:11px 0}#groups details:first-child{margin-top:12px}summary{cursor:pointer;font-weight:650;font-size:15px}summary b{float:right}
+#groups li,#groups ul{list-style:none;padding:0;margin:0}#groups li{font-size:14px;color:var(--soft);line-height:1.5;margin-top:9px}#groups li:before{content:none}#groups li b{color:var(--ink);display:block}
+#closing p{font-size:14px;margin:10px 0}#closing summary{font-size:14px;color:var(--soft)}
+footer{margin-top:52px;border-top:1.5px solid #2a1b0b33;padding-top:20px;display:grid;grid-template-columns:1fr 1.5fr;gap:44px}footer p{font-size:13.5px;line-height:1.65}footer b{color:var(--ink)}
+.positive{color:#b92a35}.negative{color:#1f4fc4}
+@media(max-width:900px){#closed,#opened{grid-template-columns:minmax(0,1fr);gap:30px;min-height:0}#closed{gap:28px}.passbook{max-width:none}footer{grid-template-columns:1fr;gap:12px;margin-top:34px}}
+@media(max-width:740px){main{width:calc(100% - 32px);margin:26px auto 44px}h1{font-size:40px}.pitch p{font-size:16px;margin-top:16px}.cover{padding:128px 22px 22px}.cover .wings{top:-6px}.cover .stamp{right:18px;top:18px;width:56px;height:56px;font-size:16px}
+ .front{padding:20px 20px 22px}.front .wings{width:300px;right:-66px;top:-20px}.owner{margin-bottom:28px;font-size:16px}#equity{font-size:clamp(28px,10.6vw,46px)}#profit{font-size:15px}#profit b{display:table;margin-bottom:6px;font-size:17px}
+ .ledger{padding:0 16px 18px;min-height:240px}td{font-size:14px}td:first-child{font-size:12px}td:nth-child(2){max-width:27vw}td b{display:none}.won input{font-size:27px}}
+@media(max-width:380px){.ledger th:nth-child(1),.ledger td:nth-child(1){display:none}}

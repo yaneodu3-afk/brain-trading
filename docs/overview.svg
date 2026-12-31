@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1180" viewBox="0 0 1060 1180" role="img" aria-labelledby="title desc">
+<title id="title">Brain trading 시스템 개요도</title>
+<desc id="desc">분석 근거와 토스 시세를 합쳐 원칙을 검증하고 두 초파리 회로가 종목을 정렬한다. 모의 체결과 승인한 토스증권 체결은 서로 다른 장부에 저장한다. 개체별 성과를 월별, 분기별로 평가해 다시 학습한다.</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#489985"/></marker>
+  <marker id="blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#4c76bc"/></marker>
+  <style>
+    text{font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#193d36;font-size:20px;letter-spacing:-.25px}
+    .title{font-size:38px;font-weight:750;letter-spacing:-1.2px}.k{font-size:16px;letter-spacing:1.75px;font-weight:700;fill:#008568}
+    .h{font-size:25px;font-weight:700}.m{fill:#526a64}.b{fill:#315c9d}.w{fill:#fff}.g{fill:#99efd0}
+    .in{fill:#f5f8f7;stroke:#cfdfda;stroke-width:1.5}.gate{fill:#e5f8f1;stroke:#88c9b6;stroke-width:1.5}
+    .box{fill:#f1f6fe;stroke:#a4c2ed;stroke-width:1.5}.arrow{stroke:#489985;stroke-width:3;fill:none;marker-end:url(#tip)}
+    .return{fill:none;stroke:#4c76bc;stroke-width:3;stroke-dasharray:7 6;marker-end:url(#blue)}
+  </style>
+</defs>
+<rect width="1060" height="1180" fill="white"/>
+<text x="35" y="44" class="k">BRAIN TRADING   /   FLY ENGINE</text>
+<text x="34" y="96" class="title">시스템 개요도</text>
+<text x="1024" y="92" text-anchor="end" class="m">Mac 거래 앱　·　공개 웹과 개인 조회 앱의 주문은 차단</text>
+<path d="M34 125H1026" stroke="#b9d1c9" stroke-width="2"/>
+<rect x="104" y="154" width="442" height="122" rx="18" class="in"/>
+<text x="132" y="191" class="h">기업 검색과 분석</text>
+<text x="132" y="224" class="m">DartLab · OpenDART · FMP · 뉴스 번역</text>
+<text x="132" y="253" class="m">기업 IR과 재무제표 → 4개년 추정</text>
+<rect x="578" y="154" width="448" height="122" rx="18" class="in"/>
+<text x="606" y="191" class="h">시장과 경기 지표</text>
+<text x="606" y="224" class="m">토스증권 일봉 · 시장 폭과 히트맵</text>
+<text x="606" y="253" class="m">FRED · 연준 점도표 → 위험 평가</text>
+<path d="M325 277V316" class="arrow"/><path d="M802 277V316" class="arrow"/>
+<rect x="104" y="320" width="922" height="122" rx="18" class="gate"/>
+<text x="132" y="359" class="h">01　투자 원칙 확인</text>
+<text x="132" y="394">국내 8단계  /  미국 9단계　·　가치평가, 추세, 수급 및 입력 시점 검증</text>
+<text x="132" y="421" class="m">보유 중에는 단일 분기 매출·순이익과 전년 동기, 발표 전 전망, 현금흐름 위험 보도를 대조</text>
+<path d="M382 442V481" class="arrow"/>
+<rect x="104" y="486" width="565" height="143" rx="18" fill="#104939"/>
+<text x="132" y="528" class="h w">02　초파리 군집</text>
+<text x="132" y="566" class="w">주식 가중치 8종 + FlyWire 학습 회로</text>
+<text x="132" y="599" class="g">자동 모드에서 섹터·성장·안전마진을 반영해 정렬</text>
+<path d="M669 557H727" class="arrow"/>
+<rect x="733" y="486" width="293" height="143" rx="18" class="in"/>
+<text x="759" y="528" class="h">세 줄 전략 보고서</text>
+<text x="759" y="566" class="m">선택 기준 · 재평가 주기</text>
+<text x="759" y="599" class="m">주요 위험 또는 대응</text>
+<path d="M325 629V689" class="arrow"/>
+<path d="M570 629V657H802V689" class="arrow"/>
+<rect x="104" y="694" width="442" height="144" rx="18" class="in"/>
+<text x="132" y="735" class="h">03 A　모의 체결</text>
+<text x="132" y="774" class="m">직전 신호 → 다음 가상 종가로 처리</text>
+<text x="132" y="806" class="m">편도 비용 반영 · 외부 전송 없음</text>
+<rect x="578" y="694" width="448" height="144" rx="18" class="box"/>
+<text x="606" y="735" class="h b">03 B　토스증권 실계좌</text>
+<text x="606" y="774" class="m">건별 승인 또는 자동 모드와 예산 승인</text>
+<text x="606" y="806" class="m">시세·한도 검사 → 지정가 전송 → 대조</text>
+<path d="M325 838V881" class="arrow"/><path d="M802 838V881" class="arrow"/>
+<rect x="104" y="886" width="922" height="105" rx="18" class="gate"/>
+<text x="132" y="928" class="h">04　장부별 성과 계산</text>
+<text x="132" y="966">체결 수량·비용·환율·보유 평가액 → 개체별 원화 수익률　｜　두 장부는 별도 저장</text>
+<path d="M565 991V1029" class="arrow"/>
+<rect x="104" y="1034" width="922" height="121" rx="18" class="box"/>
+<text x="132" y="1075" class="h b">05　학습과 세대교체</text>
+<text x="132" y="1109">월간 기준을 충족한 1위의 변이 자손 생성　·　분기 꼴찌 멸종과 1위 추가 보상</text>
+<text x="132" y="1137" class="m">멸종해도 실주식은 유지　·　자손의 기준 자본은 수익과 분리</text>
+<path d="M104 1093H49V557H99" class="return"/>
+<rect x="20" y="684" width="58" height="211" fill="white"/>
+<text x="55" y="790" text-anchor="middle" transform="rotate(-90 55 790)" class="b">다음 평가에 반영</text>
+</svg>

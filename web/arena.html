@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>10분 시험장 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/market.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/crew.css">
+<script defer src="/session.js"></script>
+<script defer src="/neural.js"></script>
+<script defer src="/office.js"></script>
+<script defer src="/crew.js"></script>
+<script defer src="/school.js"></script>
+<script defer src="/arena.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/week">7일 자동 모의투자 ↗</a>
+</nav></header>
+<main>
+  <div class="title"><h1>10분 시험장</h1><span class="badge">실제 시세 · 가상 자금</span></div>
+  <div id="error" role="alert" hidden></div>
+  <section class="card" id="school"></section>
+  <div class="layout">
+    <div class="col">
+      <section class="card hero">
+        <div class="pair"><b>초파리 군집</b><span class="pill" id="phase">확인 중</span></div>
+        <a href="/synapse" aria-label="시냅스 보상회로 편집"><trading-hands id="hands" aria-hidden="true">
+          <div class="neuro"><svg width="0" height="0" aria-hidden="true"><defs>
+            <filter id="brainAlpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.6 2.5 1.6 0 -.32"/></filter>
+          </defs></svg><img alt="" src="/male-cns.png"><canvas></canvas></div>
+        </trading-hands></a>
+        <a class="rewardLink" href="/synapse">시냅스 보상회로 편집 ↗</a>
+        <p id="caption">한 세대에 256마리</p>
+        <div class="amount" id="count">256마리</div>
+        <p class="help" id="note" aria-live="polite"></p>
+        <progress id="bar" max="600" value="0" aria-label="시험 진행" hidden></progress>
+        <button type="button" class="action" id="run" disabled>상태 확인 중</button>
+      </section>
+      <section class="card">
+        <fieldset id="kinds"><legend>시험할 자산</legend><div class="options wrap"></div></fieldset>
+        <p class="sub">코인은 업비트 원화 시세, 채권은 채권 ETF 시세를 씁니다.</p>
+      </section>
+      <section class="card" id="habits">
+        <h2>내 매매 습관 배우기</h2>
+        <p id="habitText">증권사나 거래소에서 받은 거래내역 파일을 넣으면, 초파리가 언제 사고 언제 팔았는지를 배웁니다.</p>
+        <dl id="habit" hidden></dl>
+        <label class="action secondary pickFile" for="file">거래내역 파일 고르기</label>
+        <input id="file" type="file" multiple accept=".csv,.tsv,.txt,.xlsx">
+        <p class="sub">CSV, TSV, TXT, XLSX. 날짜, 종목, 매수·매도 칸만 읽습니다. 파일, 계좌번호, 금액은 저장하지 않습니다.</p>
+        <button type="button" class="clear" id="forget" hidden>배운 습관 지우기</button>
+      </section>
+      <section class="card light">
+        <h2>시험하는 방법</h2>
+        <p>지난 시세의 앞 60%로 배우고, 다음 20%로 고르고, 마지막 20%는 끝까지 감춰 두었다가 한 번만 채점합니다. 하루 종가로 판단하고 다음 종가에 사고팝니다. 한 자산에 최대 20%까지 넣습니다.</p>
+        <p>수수료와 가격 차이를 편도 0.1~0.35%로 잡습니다. 지금 이름난 자산으로 시험하므로 과거 성적이 실제보다 좋게 보일 수 있습니다. 시험을 통과해도 앞으로의 수익을 보장하지 않습니다.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card result">
+        <div class="pair"><h2>처음 보는 기간의 성적</h2><span id="range"></span></div>
+        <p id="empty">시험을 마치면 여기에 결과가 나옵니다.</p>
+        <div id="values" hidden>
+          <div class="pair total"><strong class="amount" id="gain"></strong><b id="versus"></b></div>
+          <div class="chart"><svg viewBox="0 0 600 220" id="chart" preserveAspectRatio="none" role="img"></svg><output id="cursor"></output></div>
+          <div class="pair dates"><span id="first"></span><span id="last"></span></div>
+          <div class="legend" id="legend"></div>
+          <ul id="rules"></ul>
+          <div id="rewardResult" class="sub"></div>
+          <p class="sub" id="learned" hidden></p>
+          <div class="metrics"><div>거래<b id="trades"></b></div><div>이긴 거래<b id="won"></b></div><div>최대 낙폭<b id="drop"></b></div><div>우연일 가능성<b id="luck"></b></div></div>
+          <button type="button" class="action" id="use"></button>
+          <details><summary id="detailTitle">시험한 자산과 배운 규칙</summary><p id="detail"></p></details>
+        </div>
+      </section>
+      <section class="card" id="bookCard">
+        <div class="pair"><h2>모의 장부</h2><span class="pill" id="bookState" hidden></span></div>
+        <form id="open"><p>고른 판이 지금 시세로 모의 매매합니다. 앱이 켜져 있으면 10분마다 확인하고, 코인은 주말과 밤에도 거래합니다.</p>
+          <div class="money"><input id="amount" type="text" value="1,000,000" inputmode="numeric" autocomplete="off" required maxlength="15" aria-label="모의 원금"><b>원</b></div>
+          <button class="action">모의 장부 만들기</button></form>
+        <div id="book" hidden>
+          <div class="pair total"><strong class="amount" id="equity"></strong><b id="profit"></b></div>
+          <p class="sub" id="checked"></p><div id="held"></div><div id="log"></div>
+          <div class="pair foot"><button type="button" class="clear" id="pause"></button><button type="button" class="clear" id="close" hidden>기록 지우기</button></div>
+        </div>
+        <a class="action secondary toCash" href="/cash">내 계좌로 실전 매매하기</a>
+      </section>
+      <section class="card" id="versionCard" hidden>
+        <h2>판 기록</h2>
+        <label class="switchLine"><input type="checkbox" id="auto"><span><b>매일 스스로 고치기</b><small>하루 한 번 새 시세까지 배워 고친 판을 만듭니다. 채점을 통과하고 지금 판보다 나을 때만 모의 장부의 판을 바꿉니다.</small></span></label>
+        <div id="versions"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

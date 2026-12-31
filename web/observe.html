@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <title>초파리 관찰실 · Brain trading</title>
+ <link rel="icon" href="/fly.svg">
+ <link rel="stylesheet" href="/observe.css">
+ <link rel="stylesheet" href="/crew.css">
+ <script defer src="/session.js"></script>
+ <script defer src="/circuit.js"></script>
+ <script defer src="/office.js"></script>
+ <script defer src="/crew.js"></script>
+ <script defer src="/observe.js"></script>
+</head>
+<body>
+ <header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" alt="" width="34" height="34">Brain trading</a>
+  <a href="/week" class="back">모의투자 현황 <span aria-hidden="true">↗</span></a>
+ </nav></header>
+ <main>
+  <div class="topline">
+   <div><h1>초파리 관찰실</h1><p id="stamp">7일 자동 모의투자 · 한국 시간</p></div>
+   <div class="status" id="status" role="status">연결 중</div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section class="panel question" aria-label="초파리에게 질문">
+   <div class="row"><h2>초파리에게 물어보기</h2><button id="forget" type="button" hidden>새 대화</button></div>
+   <form id="askForm" autocomplete="off">
+    <div class="search">
+     <input type="search" id="ask" maxlength="360" aria-label="질문 입력" placeholder="예: 삼성전자와 하이닉스 비교해줘" spellcheck="false">
+     <button type="submit" id="send">질문</button>
+    </div>
+    <div id="matches" hidden></div>
+   </form>
+   <div id="hints"></div>
+   <div class="talk" id="talk" hidden>
+    <div class="network" id="think">
+     <div class="row"><h2>생각하는 과정</h2><span id="thinkState">모두 꺼짐</span></div>
+     <canvas id="thinkCircuit" width="1100" height="320" aria-label="이 질문을 위해 계산한 신경망의 활성 입력과 출력"></canvas>
+     <div class="lobes" id="thinkLobes">
+      <div data-net="league"><b><em>7</em>League v8 신경망</b><span>꺼짐</span></div>
+      <div data-net="fafb"><b><em>8</em>FlyWire 신경망</b><span>꺼짐</span></div>
+     </div>
+     <div id="flock" aria-label="초파리별 반응"></div>
+     <ol id="thinkSteps"></ol>
+    </div>
+    <div id="thread" aria-live="polite"></div>
+   </div>
+  </section>
+  <div class="layout">
+   <div class="column">
+    <section class="panel stage" aria-label="분석 과정">
+     <div class="row bar">
+      <select id="stock" aria-label="분석 종목"><option>종목 확인 중</option></select>
+      <button class="chip" id="live" aria-pressed="true"><i></i>실시간</button>
+      <button class="chip" id="play" disabled>▷ 기록 재생</button>
+     </div>
+     <div class="search finder" id="finder" aria-label="초파리가 조회 중인 자료">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><p class="typed"><span id="query">자료 조회 대기</span><i class="caret" aria-hidden="true"></i></p><span id="origin" class="origin" hidden></span>
+     </div>
+     <div class="camera" id="camera" aria-label="초파리들이 일하는 작업실">
+      <div class="lens"><div class="room">
+       <div class="wall"><span class="board"><small>지금 보는 것</small><b class="boardText">다음 점검 대기</b></span></div>
+       <div class="bench"><span>신경망 계산석</span></div>
+      </div></div>
+      <div class="hud"><span class="tape"></span><span class="shots" role="group" aria-label="카메라"><button type="button" data-shot="all">전체</button><button type="button" data-shot="follow">따라가기</button></span></div>
+      <div class="about" hidden></div>
+     </div>
+     <div class="speak">
+      <div class="speech"><div class="row"><strong id="who">초파리 군집</strong><span id="mode">실시간</span></div>
+       <p id="headline">최근 기록 확인 중</p>
+       <p id="why">마지막으로 확인한 자료와 매매 판단을 불러오고 있어요.</p>
+       <p id="result"></p>
+      </div>
+     </div>
+     <div class="network">
+      <div class="row"><h2>사고 회로</h2><span id="light">모두 꺼짐</span></div>
+      <div class="modules" id="modules" role="group" aria-label="분석 단계. 작동 중인 단계만 켜집니다."></div>
+      <canvas id="circuit" width="1100" height="320" aria-label="개체별 League v8과 FlyWire 부분 회로의 활성 입력과 출력"></canvas>
+      <div class="lobes" id="lobes">
+       <div data-net="league"><b><em>7</em>League v8 신경망</b><span id="leagueCount">꺼짐</span></div>
+       <div data-net="fafb"><b><em>8</em>FlyWire 신경망</b><span id="fafbCount">꺼짐</span></div>
+      </div>
+      <div class="modules tail" id="modulesTail" role="group" aria-label="연구와 매매 판단"></div>
+     </div>
+     <div id="tune" hidden><div class="row"><h2>실전 팀의 이 자리 설정</h2><button type="button" id="tuneClose">닫기</button></div><p id="tuneNote"></p><div class="crewPanel" id="tuneSet"></div></div>
+     <div class="row tools"><button id="recent" hidden>최근 회로 재생</button><button id="sample" disabled>저장 자료로 계산</button>
+      <button id="next" hidden disabled>다음 단계 ›</button><button id="how" aria-expanded="false" aria-controls="legend">회로 읽는 법</button>
+     </div>
+     <div id="legend" hidden>
+      <p>작업실의 자리 배치는 보기 좋게 정한 것입니다. 누가 무엇을 했고 무슨 결과가 나왔는지는 모두 모의투자 기록 그대로입니다. 점검이 없을 때는 지난 점검을 다시 보여 줍니다.</p>
+      <p>번호가 켜진 단계만 그 순간 실제로 작동한 곳입니다. 7번과 8번만 신경망이고, 1~6번과 10번은 정해진 기준으로 계산하는 단계입니다. 9번 논문 연구와 11번 기술 학습은 배운 전략을 시험할 때만 복제한 신경망을 켭니다.</p>
+      <p>7번 League v8은 각 초파리의 학습 가중치로 신호를 계산합니다. 8번은 실제 초파리 뇌 연결 지도(FlyWire) 일부로 접근과 회피 신호의 차이를 구합니다. 후보 점수에서 신경망은 35%, 추세·가치·변동성·실적 성향은 65%입니다.</p>
+      <p>밝은 점은 활성화된 입력과 판단에 쓰인 출력입니다. 선은 기여도가 큰 연결을 회로마다 최대 80개 표시합니다. 점의 위치는 모식도입니다. 계산은 한 마리당 약 0.003초에 끝나므로 화면에서는 시간을 늘려 보여줍니다.</p>
+     </div>
+     <div class="row evidenceHead"><h2 id="evidenceTitle">검색한 자료</h2><span id="evidenceMeta"></span></div>
+     <div id="docs" hidden></div>
+     <div class="plot">
+      <div class="row"><h2 id="plotTitle">RSI</h2>
+       <div class="switch" id="metrics"><button data-key="rsi" aria-pressed="true">RSI</button><button data-key="price">종가</button><button data-key="volume">거래량</button></div>
+      </div>
+      <div class="chartVal"><strong id="value">—</strong><span id="asof"></span></div>
+      <div id="graph"></div>
+      <p class="sub" id="chartNote"></p>
+     </div>
+     <hr class="divider">
+     <div id="paperPane">
+      <div class="row"><h2>논문 연구</h2><span id="labState"></span></div>
+      <div class="search finder" id="paperFinder" aria-label="초파리가 검색한 논문 주제">
+       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><p class="typed"><span id="paperQuery">뉴럴 네트워크 작동 방식</span><i class="caret" aria-hidden="true"></i></p><span id="paperOrigin" class="origin"></span>
+      </div>
+      <p id="paperWhy"></p>
+      <div id="paperHits"></div>
+      <div class="row paperTools"><button id="research" class="fileBtn" type="button" hidden>지금 논문 찾기</button><span id="labNote" role="status"></span></div>
+     </div>
+    </section>
+    <section class="panel skills" id="skillPane" hidden>
+     <div class="row"><h2>투자기술 배우기</h2><span id="skillState"></span></div>
+     <p id="skillWhy"></p>
+     <div class="chart2">
+      <div><h3>차트 기술</h3><div id="techChips" class="chips"></div></div>
+      <div><h3>기업 분석 관점</h3><div id="fundChips" class="chips"></div></div>
+     </div>
+     <p class="key"><span class="s tested">시험함</span><span class="s missing">부족</span><span class="s nodata">자료 없음</span></p>
+     <div class="channels" id="channels"></div>
+     <div id="lessons"></div>
+     <div class="row paperTools"><button id="learn" class="fileBtn" type="button">지금 배우기</button><span id="skillNote" role="status"></span></div>
+     <form id="teachForm" hidden autocomplete="off">
+      <h3>영상에서 본 방법 알려주기</h3>
+      <p class="sub">유튜브는 프로그램이 영상과 자막을 자동으로 가져가는 것을 금지합니다. 직접 본 내용을 적거나 붙여 넣으면 초파리가 규칙을 찾아 시험합니다. 적은 글은 저장하지 않습니다.</p>
+      <div class="teachRow"><select id="creator" aria-label="크리에이터"></select><input id="lessonLink" type="url" maxlength="390" aria-label="영상 주소" placeholder="영상 주소 (선택)"></div>
+      <textarea id="lessonText" rows="5" maxlength="12000" aria-label="배운 내용" placeholder="예: 60일 신고가를 거래량 200% 이상으로 돌파하면 진입한다고 했어요."></textarea>
+      <div class="row paperTools"><button id="teach" class="fileBtn" type="submit">초파리에게 가르치기</button><span id="teachNote" role="status"></span></div>
+      <div id="teachResult"></div>
+     </form>
+    </section>
+    <section class="panel sources">
+     <div class="row"><h2>확인한 자료</h2><span id="sourceTitle"></span></div>
+     <div class="tabs" id="tabs">
+      <button data-tab="rules" aria-pressed="true">투자 원칙</button>
+      <button data-tab="news">기사·공시</button>
+      <button data-tab="papers">논문</button>
+      <button data-tab="orders">매매 내역</button>
+     </div>
+     <div id="materials"></div>
+    </section>
+   </div>
+   <aside class="column">
+    <section class="panel reports" id="reportCard" hidden>
+     <div class="row"><h2>새 전략 보고</h2><span id="unread" class="badge"></span></div>
+     <div id="reports"></div>
+    </section>
+    <section class="panel decision">
+     <div class="row"><h2>최근 판단</h2><span id="verdict"></span></div>
+     <div id="summary"></div>
+     <div id="warning" hidden></div>
+     <div id="votes"></div>
+    </section>
+    <section class="panel history">
+     <div class="row"><h2>활동 기록</h2><span id="total"></span></div>
+     <div class="tabs" id="filters">
+      <button data-filter="all" aria-pressed="true">전체</button><button data-filter="search">조회</button><button data-filter="brain">신경망</button><button data-filter="decision">판단·주문</button>
+     </div>
+     <div id="feed"></div>
+     <p class="sub" id="cadence">앱이 실행되는 동안 약 30분마다 시장을 점검합니다. 기록을 누르면 해당 시점의 근거를 볼 수 있습니다.</p>
+    </section>
+   </aside>
+  </div>
+  <footer>7일 모의투자 전용 · 실주문 전송 없음 <a href="/#usage">모델 사용량과 비용 ↗</a></footer>
+ </main>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>7일 자동 모의투자 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/week.css">
+<script defer src="/session.js"></script>
+<script defer src="/neural.js"></script>
+<script defer src="/circuit.js"></script>
+<script defer src="/week.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/market">과거 수익 비교 ↗</a>
+</nav></header>
+<main>
+ <div class="title"><h1>7일 자동 모의투자</h1><span class="label">실제 종가 · 가상 자금</span></div>
+ <div id="error" role="alert" hidden></div>
+ <div class="grid">
+  <div class="col">
+   <section class="card hero">
+    <div class="pair"><b id="flies">초파리 군집</b><span class="pill" id="phase">확인 중</span></div>
+    <trading-hands aria-hidden="true">
+      <div class="neuro"><canvas id="miniCircuit"></canvas></div>
+    </trading-hands>
+    <a class="observeLink" href="/observe">초파리 관찰실 <span>검색·신경망·판단 근거 보기 ›</span></a>
+    <a class="observeLink" id="bulletin" href="/observe?view=lab" hidden>새 전략 보고</a>
+    <p id="type">가상 투자 원금</p><div id="nav" class="amount">20,000,000원</div>
+    <b id="pnl"></b>
+    <p class="basis" id="basis" hidden></p>
+    <p class="help" id="note" aria-live="polite"></p>
+    <button type="button" class="action" id="control" disabled>상태 확인 중</button>
+    <div id="clock" hidden>
+      <progress id="elapsed" aria-label="진행 기간" max="100"></progress>
+      <div class="pair dates"><span id="from"></span><span id="until"></span></div>
+      <p class="sub" id="tick"></p>
+    </div>
+   </section>
+   <section class="card" id="why" hidden>
+    <h2>평가액은 왜 이 금액인가요?</h2>
+    <p id="whyValue"></p>
+    <div id="whyNext"></div>
+    <h2>현금 비중</h2>
+    <div class="split" id="split" role="img"><i id="stockBar"></i></div>
+    <div class="pair splitText"><span><b id="stockShare"></b> <span id="stockWon"></span></span><span><b id="cashShare"></b> <span id="cashWon"></span></span></div>
+    <p id="whyCash"></p>
+    <h2>왜 더 사지 않나요?</h2>
+    <div id="whyGroups"></div>
+   </section>
+   <section class="card" id="funds" hidden>
+     <h2>가상 계좌</h2><dl>
+      <div><dt>시작 원금</dt><dd id="amount"></dd></div>
+      <div><dt>보유 현금</dt><dd id="cash"></dd></div>
+      <div><dt>보유 주식 평가액</dt><dd id="value"></dd></div>
+      <div><dt>누적 매수 비용</dt><dd id="spent"></dd></div>
+      <div><dt>미체결 예약액</dt><dd id="reserved"></dd></div>
+     </dl>
+     <div id="holdings"></div>
+     <hr>
+     <h2>주문과 체결</h2>
+     <div id="orders"></div>
+   </section>
+   <section class="card" id="history" hidden>
+    <h2>일별 평가액</h2><div id="marks"></div>
+    <details><summary>활동 기록</summary><div id="log"></div></details>
+   </section>
+   <section class="card light">
+    <h2>모의투자 기준</h2>
+    <p>가상 원금은 모든 초파리가 함께 씁니다. 한 종목에 최대 20%, 전체 매수는 거시 지표에 따라 0%, 70% 또는 80%까지입니다. 매도 대금은 매수 한도에 다시 더하지 않습니다.</p>
+    <p>판단일 이후 첫 거래일 종가와 지정가를 비교해 1주 단위로 체결합니다. 국내 수수료 0.02%, 미국 수수료와 환전 비용 각각 0.1%를 편도로 가정합니다. 배당·세금·호가 차이는 제외합니다.</p>
+    <p>이 Mac과 앱이 실행 중일 때 약 30분마다 확인합니다. 종료 시각에 미체결을 취소하고 보유분은 마지막 확인 가격으로 평가합니다. 실계좌에는 주문을 보내지 않습니다.</p>
+   </section>
+  </div>
+  <div class="col">
+   <section class="card" id="universe">
+    <h2>시장과 후보 선정</h2>
+    <div class="summary"><div>국내 시세<b id="kr">—</b></div><div>미국 시세<b id="us">—</b></div><div>분석 후보<b id="size">—</b></div></div>
+    <p id="regime">시가총액, 주가수익비율과 주가순자산비율로 후보를 좁히고, 공시로 전망을 산출할 수 있는 기업을 먼저 분석합니다.</p>
+    <p class="sub" id="macro"></p>
+   </section>
+   <section class="card">
+    <div class="pair"><h2>초파리의 종목 판단</h2><small>국내 8단계 · 미국 9단계</small></div>
+    <p class="sub" id="coverage">투자 원칙, 현금흐름 관련 뉴스와 거시 지표를 모두 확인한 뒤 매매합니다.</p>
+    <div id="rows"></div>
+    <p class="sub">DartLab · DART · SEC · Yahoo Finance · FRED · 미 연준<br>후보는 매일 다시 선정합니다. 자료 누락이나 조건 미충족 시 현금을 유지합니다.</p>
+   </section>
+  </div>
+ </div>
+</main>
+</body>
+</html>

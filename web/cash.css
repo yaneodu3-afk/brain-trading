@@ -1,0 +1,7 @@
+.badge.real{background:#ffe9e2;color:#a83a1c}h2{margin-bottom:6px}.line b{font-size:14px;color:#435a80}.line b.on{color:#00705d}
+#upbitBox{margin:0 0 6px}#keys label,#arm label{display:block;font-size:15px;font-weight:680;margin-top:20px}#keys input,#arm .text{margin-top:8px}#keys .action{margin-top:16px;font-size:15px;padding:12px}
+#arm select{margin-top:8px}#arm .money{margin-top:4px}#start{margin-top:20px}#versionNote.warn{color:#a83a1c}
+#message:not(:empty){margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff6e6;color:#7a4b06;font-size:14px}.total{margin-bottom:16px}
+#needVersion p{font-size:15px;margin:10px 0 16px}#needVersion .action{text-align:center;font-size:16px}.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.hands .action{margin:0;font-size:16px}
+#log .bad{color:#a83a1c}#log button{font-size:13px;border-radius:9px;background:#e6efff;color:#174dc8;padding:6px 10px;margin-top:6px}
+@media(max-width:420px){.hands{grid-template-columns:1fr}}@media(max-width:740px){.layout .result{order:-1}}

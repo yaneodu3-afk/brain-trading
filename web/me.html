@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>내 정보 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/member.css">
+<script defer src="/session.js"></script>
+<script defer src="/seal.js"></script>
+<script defer src="/me.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <button type="button" id="logout">로그아웃</button>
+</nav></header>
+<main class="mine" hidden>
+ <section class="holder">
+  <div id="seal" class="seal"></div>
+  <div><h1 id="name"></h1><p id="since"></p></div>
+ </section>
+ <div id="error" role="alert" hidden></div>
+ <section class="stored">
+  <h2>저장된 내 기록</h2>
+  <dl id="saved"></dl>
+  <a class="go" href="/api/member/data" download>내 기록 전체를 파일로 받기</a>
+  <p class="hint">회원 정보와 기록은 이 Mac 안에만 있습니다. 비밀번호는 앱 화면을 잠그는 것이고 저장 파일을 암호로 감추지는 않습니다. 이 Mac을 여럿이 쓰면 Mac 사용자 계정도 나눠 쓰세요.</p>
+ </section>
+ <section class="settings">
+  <h2>SEC 자료</h2>
+  <details><summary>SEC에 밝힐 이메일</summary>
+   <form id="sec"><p>미국 증권거래위원회(SEC)는 신고서를 받아 가는 사람의 연락처를 요구합니다. 적어 두면 미국 회사의 내부자 거래 신고서를 받아 옵니다. 이메일은 이 Mac에 저장하고 sec.gov에 접속할 때만 보냅니다. 비워 두면 보내지 않습니다.</p>
+    <label for="mail">이메일</label><input id="mail" type="email" autocomplete="off" maxlength="120">
+    <button class="plain">저장하기</button></form></details>
+  <h2 class="next">비밀번호와 복구 코드</h2>
+  <details><summary>비밀번호 바꾸기</summary>
+   <form id="change"><input type="text" class="hiddenName" autocomplete="username" hidden>
+    <label for="old">지금 비밀번호</label><input id="old" type="password" autocomplete="current-password" maxlength="128" required>
+    <label for="new">새 비밀번호, 8자 이상</label><input id="new" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    <button class="plain">비밀번호 바꾸기</button><p class="hint">바꾸면 다른 브라우저에서는 모두 로그아웃됩니다.</p></form></details>
+  <details><summary>복구 코드 새로 받기</summary>
+   <form id="recode"><label for="now">지금 비밀번호</label><input id="now" type="password" autocomplete="current-password" maxlength="128" required>
+    <button class="plain">새 코드 받기</button><p class="hint">전에 받은 코드는 쓸 수 없게 됩니다.</p></form>
+   <div id="slipCode" aria-label="새 복구 코드" hidden></div></details>
+  <details id="leaving"><summary>회원 탈퇴</summary>
+   <p id="kept" hidden>이 Mac에 원래 있던 기록을 이어받은 회원이라 앱에서는 지우지 않습니다. 기록이 사라지지 않게 막아 둔 것입니다.</p>
+   <form id="remove"><p>모의 계좌, 투자 두뇌, 관심 종목이 이 Mac에서 모두 지워지고 되돌릴 수 없습니다. 필요하면 위에서 파일로 먼저 받으세요.</p>
+    <label for="last">비밀번호</label><input id="last" type="password" autocomplete="current-password" maxlength="128" required>
+    <label class="tick"><input type="checkbox" required>모든 기록이 지워지는 것을 확인했습니다</label>
+    <button class="plain stop">기록을 지우고 탈퇴</button></form></details>
+ </section>
+</main>
+</body>
+</html>

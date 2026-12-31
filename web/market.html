@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>실제 시세 모의투자 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/market.css">
+<script defer src="/session.js"></script>
+<script defer src="/market.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/week">7일 자동 모의투자 ↗</a>
+</nav></header>
+<main>
+  <div class="title"><h1>실제 시세 모의투자</h1><span class="badge">가상 자금 · 실제 주문 없음</span></div>
+  <div id="error" role="alert" hidden></div>
+  <div class="layout">
+    <div class="col">
+      <form class="card" id="settings">
+        <label for="amount">가상 투자금</label>
+        <div class="money"><input id="amount" type="text" value="10,000" inputmode="numeric" autocomplete="off" required maxlength="15"><b>원</b></div>
+        <div class="options" id="amounts"><button type="button" value="10000">1만</button><button type="button" value="100000">10만</button><button type="button" value="1000000">100만</button><button type="button" value="10000000">1,000만</button></div>
+        <label for="basket">비교할 종목</label>
+        <select id="basket">
+          <option value="069500.KS, SPY">KODEX 200 · SPY</option>
+          <option value="005930.KS, NVDA">삼성전자 · 엔비디아</option>
+          <option value="005930.KS, 000660.KS">삼성전자 · SK하이닉스</option>
+          <option value="NVDA, AAPL, MSFT">엔비디아 · 애플 · 마이크로소프트</option>
+          <option value="">직접 입력</option>
+        </select>
+        <div id="custom" hidden><input id="symbols" aria-label="종목코드" placeholder="005930, NVDA" autocomplete="off"><p class="sub">쉼표로 구분해 최대 10종목까지 입력하세요. 코스닥은 123456.KQ 형식입니다.</p></div>
+        <fieldset><legend>투자 기간</legend>
+          <div class="options" id="period"><button type="button" value="1" aria-pressed="true">1개월</button><button type="button" value="3">3개월</button><button type="button" value="6">6개월</button><button type="button" value="12">1년</button></div>
+        </fieldset>
+        <fieldset><legend>매수 단위</legend>
+          <div class="options" id="units"><button type="button" value="part" aria-pressed="true">소수점 가정</button><button type="button" value="whole">1주 단위</button></div>
+        </fieldset>
+        <details><summary>거래 비용 가정</summary>
+          <p class="sub">편도 비율(%)입니다. 본인 거래 조건에 맞게 바꿀 수 있습니다.</p>
+          <div class="fees"><label>국내 수수료<input id="krFee" value="0.02" type="number" step="0.001" min="0" max="5" required></label>
+          <label>미국 수수료<input id="usFee" value="0.1" type="number" step="0.001" min="0" max="5" required></label>
+          <label>달러 환전<input id="spread" value="0.1" type="number" step="0.001" min="0" max="5" required></label>
+          <label>국내 매도세<input id="tax" value="0" type="number" step="0.001" min="0" max="5" required></label></div>
+        </details>
+        <button id="calculate" class="action">수익 계산하기</button>
+      </form>
+      <section class="card light" id="tracking">
+        <h2>오늘부터 초파리와 비교</h2>
+        <div id="account"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="card result">
+        <div class="pair"><h2>과거 단순 보유 결과</h2><span id="range"></span></div>
+        <p id="state" role="status">공개 종가와 환율을 조회합니다.</p>
+        <div id="values" hidden>
+          <div class="pair total"><strong class="amount" id="endValue"></strong><b id="profit"></b></div>
+          <div class="chart"><svg viewBox="0 0 600 220" id="chart" preserveAspectRatio="none" role="img" aria-label="매 거래일 매도 시 예상 잔액"></svg>
+          <output id="cursor"></output></div>
+          <div class="pair dates"><span id="first"></span><span id="last"></span></div>
+          <div class="metrics"><div>시작 금액<b id="principal"></b></div><div>남은 현금<b id="cash"></b></div><div>거래 비용 등<b id="cost"></b></div><div>최대 낙폭<b id="drawdown"></b></div></div>
+          <p id="explain"></p>
+        </div>
+      </section>
+      <section class="card" id="breakdown" hidden>
+        <h2>종목별 손익</h2>
+        <div id="rows"></div>
+        <p id="fx"></p>
+        <p class="sub" id="source"></p>
+      </section>
+      <section class="card note">
+        <h2>계산 기준</h2>
+        <p>공통 거래일 첫 종가에 같은 금액씩 매수하고 마지막 종가에 전량 매도한 것으로 계산합니다. 원화로 환산한 뒤 매수·매도 비용을 각각 원 단위로 올림합니다.</p>
+        <p>주식 분할을 반영한 일별 종가와 해당일 또는 직전 원·달러 환율을 사용합니다. 배당과 양도소득세, 호가 차이는 제외합니다. 소수점 매수는 실제 지원 여부와 관계없이 0.000001주 단위로 가정합니다.</p>
+        <p>과거 단순 보유 결과와 초파리의 모의 체결 내역은 따로 계산합니다. 과거 수익은 향후 수익을 보장하지 않습니다.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

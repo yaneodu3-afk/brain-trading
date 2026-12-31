@@ -1,0 +1,36 @@
+main{width:min(880px,100% - 48px)}.circuit{padding:26px 28px 0;overflow:visible}.when label{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.when select{width:auto;margin:0;padding:7px 10px;color:#174dc8;font-weight:680;background:#f4f7fd}
+.hint{font-size:14px;margin:8px 0 18px}
+.board{position:relative;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,19fr) minmax(0,23fr);column-gap:9%;align-items:stretch}
+.board .col{display:flex;flex-direction:column;gap:0;min-width:0}.board h2{font-size:17px;text-align:center;margin-bottom:12px}
+#ins,#outs,#pays{display:flex;flex-direction:column;gap:8px}#outs{gap:6px}#pays{flex:1;justify-content:space-around;gap:14px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#wires .wire{fill:none;stroke-linecap:round;opacity:.5}#wires .wire.on{opacity:1}#wires .wire.off{stroke-dasharray:2 7}#wires .loose{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 9}
+#wires .dot{stroke:white;stroke-width:2}#wires .grip{fill:transparent;pointer-events:all;cursor:grab;touch-action:none}
+.c0{--w:#e0484f}.c1{--w:#16a06c}.c2{--w:#dd9a00}.c3{--w:#2d6df0}.c4{--w:#ea6f22}.c5{--w:#0b97a8}.c6{--w:#d0438d}.c7{--w:#6f8713}.c8{--w:#96582c}.c9{--w:#2b4590}
+.wire,.loose{stroke:var(--w)}.dot{fill:var(--w)}
+.in{border:1px solid var(--line);border-radius:14px;padding:9px 16px 8px 12px;background:#fbfcff;min-height:66px}.in:focus-within,.in.on{border-color:var(--w);background:white;box-shadow:inset 3px 0 0 var(--w)}
+.in textarea{display:block;width:100%;border:0;background:none;resize:none;outline:none;font-family:inherit;font-size:15px;font-weight:650;line-height:1.4;color:#17253e;letter-spacing:-.03em;padding:0;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}.in textarea::placeholder{color:#8593aa}
+.in small{display:block;font-size:12.5px;line-height:1.35;color:#0d6e58;margin-top:3px}.in small.wait{color:#61718a}.in small.bad{color:#b23240}
+.out,.pay{display:block;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;background:#f5f8fd;padding:6px 4px;text-align:center;line-height:1.25}
+.out b,.pay b{display:block;font-size:16px;letter-spacing:-.03em}.out small,.pay small{font-size:12px;font-weight:550;color:#5b6a82}.out.gain b{color:#c4343d}.out.loss b{color:#2356cb}
+.out{min-height:37px;display:flex;align-items:center;justify-content:center;gap:5px;padding:3px}.pay{padding:15px 5px;border-radius:16px}.pay b{font-size:18px}.out[aria-pressed=true],.pay[aria-pressed=true]{background:white;border-color:var(--w);box-shadow:inset 0 0 0 1.5px var(--w)}.out.aim,.pay.aim{background:#dfeaff}
+.out:hover,.pay:hover{background:#eaf1ff}.out.idle:not([aria-pressed=true]) b{opacity:.72}
+#add{margin-top:10px;padding:10px;border-radius:12px;border:1px dashed #b9c8e2;color:#2c57b4;font-size:14px}#add:disabled{display:none}
+.one{margin:22px 0 0;padding:17px 18px;border-radius:16px;background:#f5f8fd;border-left:4px solid var(--w)}.one h3{margin:0;font-size:16px}.one .clear{margin:0;padding:2px 0}#oneText{color:#26395b;margin-top:4px;font-size:15px}
+.clear{font-size:14px;color:#3c5581;text-decoration:underline;text-underline-offset:4px}
+.force{display:flex;align-items:center;gap:14px;margin-top:12px}.force input{flex:1;padding:0;border:0;height:26px;accent-color:var(--w);background:none}.force b{min-width:32px;text-align:right;font-size:18px}#levelName{white-space:nowrap}
+#ideas,#samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}#ideas button,#samples button{font-size:13px;border-radius:10px;background:white;border:1px solid #dbe4f2;color:#38517c;padding:6px 10px;text-align:left}#samples button{background:#eff4fa;border:0}
+.dock{position:sticky;bottom:0;background:white;margin:20px -28px 0;padding:14px 28px 20px;border-top:1px solid var(--line);border-radius:0 0 23px 23px;z-index:3}
+.ends .action{width:auto;padding:12px 24px;margin:0;font-size:16px;text-align:center}.ends .action:last-child{min-width:150px}
+#tell{display:flex;align-items:center;margin-top:12px;border:1.5px solid #bccde8;border-radius:26px;background:#fbfdff;padding:0 5px 0 20px}#tell:focus-within{border-color:#245be3;box-shadow:0 0 0 3px #dbe7ff}
+#tell input{border:0;outline:0;background:none;padding:14px 0;font-size:16px}#send{margin:0;width:52px;height:44px;display:grid;place-items:center;color:#245be3;border-left:1px solid #d9e3f3;border-radius:0 22px 22px 0}#send:disabled{color:#8a99b3}
+#samples{margin-top:10px}#ai .crewAi{margin-top:9px}#ai .crewKey{max-height:46vh;overflow:auto}#done{margin-top:12px;padding:12px 15px;border-radius:12px;background:#e1f8ef;color:#00614f;font-size:15px}#done a{text-decoration:underline;text-underline-offset:3px}
+#reply{margin-top:12px;padding:13px 16px;border-radius:14px;background:#edf4ff;max-height:210px;overflow:auto}#asked{font-size:13px;color:#4d648d}#said p{color:#1d3157;font-size:14px;margin-top:4px}#said p:first-child{font-weight:680;font-size:15px}#reply .clear{margin-top:8px}#reply.bad{background:#fff3e6}
+main>.light{margin-top:18px}.credit{font-size:12.5px;margin-top:14px;text-align:center}.credit a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:740px){main{width:min(560px,100% - 20px)}.circuit{padding:18px 13px 0}.when label{font-size:15px}.hint{font-size:13px;margin:6px 0 14px}
+.board{grid-template-columns:minmax(0,41fr) minmax(0,19fr) minmax(0,21fr);column-gap:9.5%}.board h2{font-size:15px;margin-bottom:9px}#ins{gap:7px}#outs{gap:5px}.in{padding:8px 12px 7px 9px;border-radius:12px;min-height:64px}.in textarea{font-size:14px}.in small{font-size:11.5px}
+.out b{font-size:14.5px}.out small{display:none}.out{padding:3px 1px;min-height:36px}.pay{padding:10px 2px;border-radius:13px}.pay b{font-size:15.5px}.pay small{font-size:11px;display:block;line-height:1.3;margin-top:2px}
+.one{padding:14px;margin-top:16px}.dock{margin:16px -13px 0;padding:11px 13px 13px;border-radius:0 0 19px 19px}.ends .action{padding:11px 17px;font-size:15px}#samples{display:none}#tell{margin-top:9px}#tell input{padding:12px 0}}
+@media(max-width:350px){.in textarea{font-size:13px}.pay small{display:none}}
+/* An applied circuit gives light, and the light runs from input to reward. A draft and a line at strength 0 stay dark. */
+#wires .lit .wire{opacity:.92;filter:drop-shadow(0 0 5px var(--w))}#wires .lit .dot{filter:drop-shadow(0 0 5px var(--w))}#wires .flow{fill:none;stroke:white;stroke-linecap:round;stroke-dasharray:7 93;animation:flow 2.2s linear infinite}@keyframes flow{from{stroke-dashoffset:107}to{stroke-dashoffset:7}}@media(prefers-reduced-motion:reduce){#wires .flow{display:none}}

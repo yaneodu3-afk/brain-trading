@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>내 모의 계좌 · Brain trading</title>
+<link rel="icon" href="/fly.svg">
+<link rel="stylesheet" href="/invest.css">
+<link rel="stylesheet" href="/account.css">
+<script defer src="/session.js"></script>
+<script defer src="/account.js"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/#home"><img src="/fly.svg" width="36" height="36" alt=""><span>Brain trading<small>브레인 트레이딩</small></span></a>
+  <a href="/me">내 정보</a>
+</nav></header>
+<main>
+ <div id="error" role="alert" hidden></div>
+
+ <section id="closed" hidden>
+  <div class="pitch">
+   <h1>모의 돈으로<br>진짜 시세에<br>투자합니다</h1>
+   <p>통장에 금액을 적으면 초파리 8마리가 종목을 고르고, 그 돈으로 사고팝니다. 토스증권 계좌나 입금은 필요 없습니다.</p>
+  </div>
+  <form class="cover" id="openForm" autocomplete="off">
+   <svg class="wings" viewBox="0 0 400 250" fill="none" aria-hidden="true"><use href="#wing"/><use href="#wing" transform="matrix(-1 0 0 1 400 0)"/></svg>
+   <div class="stamp">모의</div>
+   <label for="name">이름</label>
+   <input id="name" maxlength="12" value="내 통장" required>
+   <label for="first">처음 넣을 금액</label>
+   <div class="won"><input id="first" inputmode="numeric" value="10,000,000" maxlength="13" required><b>원</b></div>
+   <div class="quick" data-for="first"><button type="button" value="1000000">100만</button><button type="button" value="5000000">500만</button><button type="button" value="10000000">1,000만</button><button type="button" value="50000000">5,000만</button></div>
+   <button class="go" id="openButton">계좌 만들고 투자 시작</button>
+  </form>
+ </section>
+
+ <section id="opened" hidden>
+  <div class="passbook">
+   <div class="front">
+    <svg class="wings" viewBox="0 0 400 250" fill="none" aria-hidden="true"><use href="#wing"/><use href="#wing" transform="matrix(-1 0 0 1 400 0)"/></svg>
+    <div class="owner"><b id="owner"></b><span id="number"></span></div>
+    <p>전체 금액</p>
+    <h1 id="equity"></h1>
+    <p id="profit"></p>
+   </div>
+   <div class="ledger">
+    <table><thead><tr><th scope="col">날짜</th><th scope="col">내용</th><th scope="col">들어오고 나간 돈</th><th scope="col">남은 돈</th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="older" hidden></p>
+   </div>
+  </div>
+  <div class="desk">
+   <section>
+    <div class="line"><h2 id="phase"></h2><button type="button" class="plain" id="control"></button></div>
+    <p id="note" aria-live="polite"></p><p class="small" id="checked"></p>
+   </section>
+   <form id="moveForm" autocomplete="off">
+    <div class="tabs" role="group" aria-label="넣기와 빼기"><button type="button" id="put" aria-pressed="true">넣기</button><button type="button" id="take" aria-pressed="false">빼기</button></div>
+    <div class="won"><input id="amount" inputmode="numeric" aria-label="금액" value="1,000,000" maxlength="13" required><b>원</b></div>
+    <div class="quick" data-for="amount"><button type="button" value="100000">10만</button><button type="button" value="1000000">100만</button><button type="button" value="10000000">1,000만</button></div>
+    <button class="go" id="moveButton">모의 돈 넣기</button>
+    <p class="small" id="free"></p>
+   </form>
+   <section><h2>지금 가진 주식</h2><div id="held"></div></section>
+   <section id="whyBox"><h2>왜 더 사지 않나요</h2><p id="room"></p><div id="groups"></div></section>
+   <details id="closing"><summary>계좌 해지</summary><p>통장 기록과 모의 주식이 모두 지워지고 되돌릴 수 없습니다. 투자를 먼저 멈춰야 합니다.</p><button type="button" class="plain" id="close">기록을 지우고 해지</button></details>
+  </div>
+ </section>
+
+ <footer>
+  <p><b>실제 돈은 받지 않습니다.</b> 앱이 다른 사람의 돈을 받아 투자하려면 인가받은 금융회사와의 제휴가 필요할 수 있어 실제 입금은 잠가 두었습니다.</p>
+  <p>사는 기준은 7일 모의투자와 같습니다. 1주 단위로, 한 종목에 최대 20%까지 삽니다. 판단한 날 다음 거래일 종가로 체결하고, 판 돈은 다시 사는 데 쓰지 않습니다. 앱이 켜져 있을 때 약 30분마다 확인합니다. 모의 결과가 실제 수익을 뜻하지 않습니다.</p>
+ </footer>
+</main>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs><g id="wing">
+ <path d="M196 34C150 6 74 10 34 58C4 96 10 160 48 196C88 230 142 204 168 150C184 116 194 74 196 34Z"/>
+ <path d="M194 40C140 34 78 52 24 92M192 52C146 62 84 92 16 134M190 66C156 90 104 130 30 172M186 84C166 118 126 168 66 206M104 42C92 78 96 112 122 142M62 66C52 104 58 146 88 190M146 34C140 58 144 84 158 104"/>
+</g></defs></svg>
+</body>
+</html>

@@ -1,0 +1,39 @@
+Brain trading · 출처와 라이선스
+
+이 프로그램은 공부와 모의투자용입니다. 투자 권유가 아니며 수익을 보장하지 않습니다.
+
+초파리 뇌 연결 자료
+  FlyWire FAFB v783 연결 자료의 일부 (5,177 × 96 부분 회로, 연결 세기를 추려 변환함)
+  Dorkenwald 외, Nature 2024, https://doi.org/10.1038/s41586-024-07558-y
+  Schlegel 외, Nature 2024, https://doi.org/10.1038/s41586-024-07686-5
+  https://zenodo.org/records/10676866 · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+학습 규칙과 회로 추출
+  bryceweiner/fly-trader · MIT (app/models/LICENSE.fly-trader)
+
+초파리 뇌 그림
+  Janelia FlyEM Male CNS, https://male-cns.janelia.org/ · CC BY 4.0. 배경을 투명하게 하고 빛 효과를 겹침
+
+자료 조회 (앱이 이 컴퓨터에서 직접 조회하며 파일에는 넣지 않음)
+  DartLab 공개 데이터 CC BY 4.0, DART, SEC, FRED, 미 연준, Yahoo Finance, 언론사 공개 피드
+  각 자료의 이용 조건은 제공처를 따릅니다. 개인이 비상업적으로 쓰는 것을 전제로 합니다.
+
+  내부자 공시: ZipLime/insider-trading (Hugging Face, Apache-2.0), 원본은 SEC Form 4
+
+보상회로의 학습 수식
+  nftechie/stonkfly (MIT), 커밋 78ef3e0. 전문은 app/engine/stonkfly_rule.py 안에 있습니다.
+
+골라서 설치하는 도구 (넣지 않음)
+  shapiq (MIT) 시너지 계산, amazon/chronos-2 (Apache-2.0) 시세 예측, anthropic (MIT) Claude 연결
+
+육성 방식의 출처 (이 회사들과 관계가 없음)
+  JP모건 마켓 신입 과정, 포인트72 아카데미의 공개 안내. 밀레니엄의 손실 한도는 언론 보도.
+
+함께 넣은 프로그램
+  Python 3.14 (PSF License), NumPy (BSD), Polars (MIT), certifi (MPL 2.0)
+  라이선스 전문은 python/lib/python3.14 안의 각 폴더에 있습니다.
+
+뺀 것
+  League v8 학습 가중치: 원작자의 재배포 허락이 없어 뺐습니다. 7번 회로가 꺼져 있습니다.
+  영한 번역 모델: 용량이 커서 뺐습니다. 영어 기사는 원문으로 보입니다.
+  트레이딩뷰·시킹알파 글 읽기, 실제 주문: 꺼져 있습니다.

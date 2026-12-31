@@ -1,0 +1,5 @@
+numpy>=1.26,<3
+polars>=1.30,<2
+certifi>=2025.1
+ctranslate2>=4.5,<5
+sentencepiece>=0.2,<0.3
