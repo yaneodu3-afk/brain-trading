@@ -6,10 +6,12 @@ trap 'r=$?; [ $r = 0 ] || echo "설치가 끝나지 않았습니다. 이 서버�
 . /etc/os-release; [ "$ID" = ubuntu ] || { echo "Ubuntu 서버에서만 설치합니다."; exit 1; }
 SRC=${1:?앱 묶음 경로}; HOME_DIR=/opt/brain-trading; VENV=/opt/brain-trading-python; DATA=/var/lib/brain-trading; ADMIN=${SUDO_USER:-}
 export DEBIAN_FRONTEND=noninteractive
+# Oracle's Ubuntu keeps the way to its own disk in the firewall rules. ufw may remove them and the server then does not start again (Oracle, known issues).
+ORACLE=; grep -qi oraclecloud "${BRAIN_DMI:-/sys/class/dmi/id/chassis_asset_tag}" 2>/dev/null && ORACLE=1; WALL=ufw; [ -n "$ORACLE" ] && WALL=
 echo "[1/6] 필요한 프로그램"
 # A new server is often busy updating itself: wait for it instead of giving up.
 patient() { for i in $(seq 30); do "$@" >/dev/null 2>/tmp/apt-said && return 0; grep -qi "lock" /tmp/apt-said || break; echo "  서버가 스스로 업데이트하는 중입니다. 기다립니다."; sleep 10; done; cat /tmp/apt-said; return 1; }
-patient apt-get update -qq; patient apt-get install -y -qq -o DPkg::Lock::Timeout=300 python3-venv ufw fail2ban unattended-upgrades
+patient apt-get update -qq; patient apt-get install -y -qq -o DPkg::Lock::Timeout=300 python3-venv $WALL fail2ban unattended-upgrades
 python3 -c 'import sys; assert sys.version_info[:2]>=(3,12), "Python 3.12 이상이 필요합니다."'
 timedatectl set-timezone Asia/Seoul || true
 echo "[2/6] 앱만 쓰는 사용자"
@@ -88,8 +90,13 @@ rm -rf "$HOME_DIR.old"; [ -d "$HOME_DIR" ] && mv "$HOME_DIR" "$HOME_DIR.old"; mv
 systemctl daemon-reload; systemctl enable -q --now brain-trading fly-research fly-watch
 echo "[5/6] 문 잠그기"
 # Only the door this session came through stays open. The app itself listens inside the server alone.
-PORT=$(sshd -T 2>/dev/null | awk '$1=="port" && !n++{print $2}'); ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
-ufw allow "${PORT:-22}/tcp" >/dev/null; ufw --force enable >/dev/null
+if [ -n "$ORACLE" ]; then
+  # Left exactly as Oracle set it: it already lets in SSH and refuses the rest. Without that rule nothing goes on.
+  iptables -S INPUT | grep -q -- '-j REJECT' || { echo "오라클 서버의 기본 방화벽이 보이지 않아 멈춥니다."; exit 1; }
+else
+  PORT=$(sshd -T 2>/dev/null | awk '$1=="port" && !n++{print $2}'); ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
+  ufw allow "${PORT:-22}/tcp" >/dev/null; ufw --force enable >/dev/null
+fi
 # Password sign-in goes off only when a key is already in place for the person installing this.
 KEYS=$( [ -n "$ADMIN" ] && getent passwd "$ADMIN" | cut -d: -f6 )/.ssh/authorized_keys
 if [ -s "$KEYS" ]; then
@@ -100,6 +107,6 @@ else echo "  열쇠 로그인이 아직 없어 비밀번호 로그인은 그대�
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Automatic-Reboot "false";\n' > /etc/apt/apt.conf.d/52brain-trading
 systemctl enable -q --now fail2ban unattended-upgrades
 echo "[6/6] 확인"
-ufw status | grep -q "Status: active"
+[ -n "$ORACLE" ] || ufw status | grep -q "Status: active"
 for i in $(seq 30); do curl -fs -o /dev/null http://127.0.0.1:18419/ && { echo "켜졌습니다."; exit 0; }; sleep 1; done
 journalctl -u brain-trading -n 20 --no-pager; exit 1
