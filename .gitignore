@@ -6,6 +6,6 @@ __pycache__/
 *.pyc
 .DS_Store
 output/
-vendor/
+/vendor/
 models/league-*.npz
 models/en_ko/

@@ -106,7 +106,7 @@ def main():
     (out/'시작하기.command').write_text(START, encoding='utf-8')
     (out/'시작하기.command').chmod(0o755)
     (out/'PUBLIC_EDITION').write_text('1\n')
-    (out/'.gitignore').write_text('.venv*/\nstate/\n.env\n.env.*\n__pycache__/\n*.pyc\n.DS_Store\noutput/\nvendor/\nmodels/league-*.npz\nmodels/en_ko/\n')
+    (out/'.gitignore').write_text('.venv*/\nstate/\n.env\n.env.*\n__pycache__/\n*.pyc\n.DS_Store\noutput/\n/vendor/\nmodels/league-*.npz\nmodels/en_ko/\n')
     bad = [f'{p.relative_to(out)}: {m[0][:16]}…' for p in out.rglob('*') if p.is_file() and p.suffix not in ('.npz', '.png', '.jpg', '.bin') for m in [SECRET.search(p.read_text(encoding='utf-8', errors='ignore'))]
            if m and p.name != 'build_github.py']
     if bad:
