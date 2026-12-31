@@ -14,6 +14,16 @@ let python = shared ? Bundle.main.bundleURL.appendingPathComponent("Contents/Res
 // A shared copy keeps its book in the person's own Library, never inside the app.
 let book = files.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Brain trading/state")
 let form = root.appendingPathComponent("web/connect.html")
+// Two lines in this file (ubuntu@address, then the key file) mean the app lives on that server: this Mac only opens an encrypted tunnel
+// and never starts its own copy, so one set of books is never traded from two places. Take the file away to use this Mac again.
+let place = files.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Brain trading/server.txt")
+let server: [String]? = {
+    guard !shared, let text = try? String(contentsOf: place, encoding: .utf8) else { return nil }
+    let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+    guard lines.count >= 2, lines[0].range(of: "^[a-z_][a-z0-9_-]*@[0-9A-Za-z][0-9A-Za-z.-]*$", options: .regularExpression) != nil,
+          lines[1].hasPrefix("/") else { return [] }
+    return lines
+}()
 let connect = URL(string: "http://127.0.0.1:18419/connect")!
 let invest = URL(string: "http://127.0.0.1:18419/invest")!
 let week = URL(string: "http://127.0.0.1:18419/week")!
@@ -23,6 +33,11 @@ let market = URL(string: "http://127.0.0.1:18419/market")!
 let home = URL(string: "http://127.0.0.1:18419/#home")!
 
 if CommandLine.arguments.contains("--check") {
+    if let server {
+        let ok = server.count >= 2 && files.isReadableFile(atPath: server[1])
+        print(ok ? "Launcher OK (server)" : "Server address or key is missing")
+        exit(ok ? 0 : 1)
+    }
     let ok = files.isExecutableFile(atPath: python.path) && files.isReadableFile(atPath: engine.path)
         && files.isReadableFile(atPath: form.path)
     print(ok ? "Launcher OK" : "Missing local engine or Python environment")
@@ -42,6 +57,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var child: Process?
     private var opening = false
+    private var leaving = false
     private var target = CommandLine.arguments.contains("--observe") ? observationURL :
         CommandLine.arguments.contains("--week") ? week :
                          CommandLine.arguments.contains("--market") ? market :
@@ -64,7 +80,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
         option("토스증권 API 키 입력", #selector(openAccount))
         option("브레인 트레이딩 열기", #selector(openHome))
         menu.addItem(.separator())
-        option("브레인 트레이딩 종료", #selector(quit))
+        option(server != nil ? "이 창구 닫기 (서버는 계속 돕니다)" : "브레인 트레이딩 종료", #selector(quit))
         item.menu = menu
         show(target)
     }
@@ -84,6 +100,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
     @objc func quit() { NSApp.terminate(nil) }
 
     func applicationWillTerminate(_ notification: Notification) {
+        leaving = true
         // Never stop a server started separately by the user.
         if let child, child.isRunning { child.terminate() }
     }
@@ -101,7 +118,11 @@ final class Launcher: NSObject, NSApplicationDelegate {
     private func show(_ url: URL) {
         target = url
         guard !opening else { return }
-        guard files.isReadableFile(atPath: form.path), files.isReadableFile(atPath: engine.path) else {
+        if let server, server.count < 2 || !files.isReadableFile(atPath: server[1]) {
+            fail("서버 주소나 접속 열쇠를 찾지 못했습니다. 아래 파일을 확인해 주세요.\n\n" + place.path)
+            return
+        }
+        guard server != nil || files.isReadableFile(atPath: form.path) && files.isReadableFile(atPath: engine.path) else {
             fail(shared ? "앱 파일이 빠져 있습니다. 설치 파일에서 다시 응용 프로그램 폴더로 옮겨 주세요." :
                  "앱이 쓰는 폴더를 읽지 못했습니다. 시스템 설정 → 개인정보 보호 및 보안 → 파일 및 폴더에서 Brain trading의 ‘문서 폴더’를 켜 주세요. 폴더를 옮겼다면 원래 자리로 돌려놓아 주세요.\n\n" + root.path)
             return
@@ -111,6 +132,32 @@ final class Launcher: NSObject, NSApplicationDelegate {
         probe(startIfNeeded: true)
     }
 
+    private func make() -> Process {
+        let process = Process()
+        if let server {
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/ssh")
+            process.arguments = ["-N", "-L", "127.0.0.1:18419:127.0.0.1:18419", "-i", server[1], "-o", "IdentitiesOnly=yes",
+                                 "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes",
+                                 "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", server[0]]
+            // Sleep or a lost network ends the tunnel; bring it back so an open page works again.
+            process.terminationHandler = { _ in DispatchQueue.main.asyncAfter(deadline: .now() + 5) { MainActor.assumeIsolated { self.again() } } }
+        } else {
+            process.executableURL = python
+            process.currentDirectoryURL = root
+            process.arguments = shared ? ["-B", "-E", "-s", engine.path, "--state-dir", book.path] : [engine.path]
+        }
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        return process
+    }
+
+    private func again() {
+        guard server != nil, !leaving, !opening, child?.isRunning != true else { return }
+        let process = make()
+        if (try? process.run()) != nil { child = process }
+    }
+
     private func probe(startIfNeeded: Bool) {
         let request = URLRequest(url: week, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 1.5)
         client.dataTask(with: request) { data, response, _ in
@@ -118,7 +165,8 @@ final class Launcher: NSObject, NSApplicationDelegate {
                 if let response {
                     // Only open our own page. Never follow redirects or submit credentials here.
                     guard response.url == week, (response as? HTTPURLResponse)?.statusCode == 200,
-                          let data, data == (try? Data(contentsOf: root.appendingPathComponent("web/week.html"))) else {
+                          let data, server != nil ? String(decoding: data, as: UTF8.self).contains("· Brain trading</title>")
+                              : data == (try? Data(contentsOf: root.appendingPathComponent("web/week.html"))) else {
                         fail("다른 앱 또는 이전 버전이 18419 포트를 사용하고 있습니다. 해당 앱을 확인해 주세요.")
                         return
                     }
@@ -131,13 +179,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
                     return
                 }
                 if startIfNeeded && child?.isRunning != true {
-                    let process = Process()
-                    process.executableURL = python
-                    process.currentDirectoryURL = root
-                    process.arguments = shared ? ["-B", "-E", "-s", engine.path, "--state-dir", book.path] : [engine.path]
-                    process.standardInput = FileHandle.nullDevice
-                    process.standardOutput = FileHandle.nullDevice
-                    process.standardError = FileHandle.nullDevice
+                    let process = make()
                     do {
                         try process.run()
                         child = process
@@ -147,7 +189,8 @@ final class Launcher: NSObject, NSApplicationDelegate {
                     }
                 }
                 guard child?.isRunning == true, Date() < deadline else {
-                    fail("서버를 시작하지 못했습니다. 문서 폴더 접근 권한과 ‘브레인 트레이딩 실행.command’의 실행 결과를 확인해 주세요.")
+                    fail(server != nil ? "서버에 닿지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요. 이 Mac의 연결과 상관없이 서버의 앱은 따로 돕니다." :
+                         "서버를 시작하지 못했습니다. 문서 폴더 접근 권한과 ‘브레인 트레이딩 실행.command’의 실행 결과를 확인해 주세요.")
                     return
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { self.probe(startIfNeeded: false) }
