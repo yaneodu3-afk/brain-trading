@@ -7,7 +7,9 @@ trap 'r=$?; [ $r = 0 ] || echo "설치가 끝나지 않았습니다. 이 서버�
 SRC=${1:?앱 묶음 경로}; HOME_DIR=/opt/brain-trading; VENV=/opt/brain-trading-python; DATA=/var/lib/brain-trading; ADMIN=${SUDO_USER:-}
 export DEBIAN_FRONTEND=noninteractive
 echo "[1/6] 필요한 프로그램"
-apt-get update -qq; apt-get install -y -qq python3-venv ufw fail2ban unattended-upgrades >/dev/null
+# A new server is often busy updating itself: wait for it instead of giving up.
+patient() { for i in $(seq 30); do "$@" >/dev/null 2>/tmp/apt-said && return 0; grep -qi "lock" /tmp/apt-said || break; echo "  서버가 스스로 업데이트하는 중입니다. 기다립니다."; sleep 10; done; cat /tmp/apt-said; return 1; }
+patient apt-get update -qq; patient apt-get install -y -qq -o DPkg::Lock::Timeout=300 python3-venv ufw fail2ban unattended-upgrades
 python3 -c 'import sys; assert sys.version_info[:2]>=(3,12), "Python 3.12 이상이 필요합니다."'
 timedatectl set-timezone Asia/Seoul || true
 echo "[2/6] 앱만 쓰는 사용자"
