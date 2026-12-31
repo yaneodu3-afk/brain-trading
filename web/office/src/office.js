@@ -43,9 +43,11 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
   const leaveBtn = h('button', { type: 'button', onclick: () => leave() }, '위에서 보기');
   const rulesBtn = h('button', { type: 'button', onclick: () => openRules() }, '성과 점검 설정');
   const followBtn = h('button', { type: 'button', onclick: () => setFollow(!follow) }, '따라가기');
+  const sound = makeSound();
+  const soundBtn = h('button', { type: 'button', onclick: () => { sound.turn(!sound.on); soundBtn.textContent = sound.on ? '소리 끄기' : '소리 켜기'; if (sound.on) sound.arrive(); } }, sound.on ? '소리 끄기' : '소리 켜기');
   const stampEl = h('span', { className: 'bo-stamp', hidden: true });
   const review = h('span', { className: 'bo-review' });
-  const bar = h('div', { className: 'bo-bar' }, enterBtn, leaveBtn, followBtn, gunBtn, rulesBtn, stampEl, review);
+  const bar = h('div', { className: 'bo-bar' }, enterBtn, leaveBtn, followBtn, gunBtn, rulesBtn, soundBtn, stampEl, review);
   const bubble = h('p', { className: 'bo-bubble', hidden: true });
   const hint = h('p', { className: 'bo-hint' });
   const pad = h('div', { className: 'bo-pad' }, ...[['f', '▲', '앞으로'], ['l', '◀', '왼쪽으로'], ['b', '▼', '뒤로'], ['r', '▶', '오른쪽으로']].map(([key, icon, name]) => {
@@ -59,7 +61,7 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
   const isTall = () => host.clientWidth < 560;
   let tall = isTall();
   const build = () => new OfficeScene(view, {
-    enter, near: onNear, shoot, frame: placeLabels, moved: () => { if (follow) setFollow(false); },
+    enter, near: onNear, shoot, frame: placeLabels, thud: () => sound.thud(), arrive: () => sound.arrive(), moved: () => { if (follow) setFollow(false); },
     head: (seat) => { if (workerAt(seat).status !== 'empty') openWorker(seat); },
     monitor: (seat) => openScreen(seat),
   }, plan, tall);
@@ -132,7 +134,7 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
     if (v) { close(); scene.setArmed(false); if (watched !== null) scene.watch(watched); else scene.enter(); }
     mode();
   }
-  function arm(v) { if (v) { follow = false; close(); } scene.setArmed(v); mode(); }
+  function arm(v) { if (v && !scene.armed) sound.load(); if (v) { follow = false; close(); } scene.setArmed(v); mode(); }
   function close() { panel?.big?.destroy(); panel = null; shown = ''; side.hidden = true; side.replaceChildren(); choose(null); }
   let shown = '';
   function choose(seat) { if (picked === seat) return; picked = seat; onpick(seat); }
@@ -153,20 +155,21 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
     if (seat === null) { if (panel?.auto) close(); } else if (!scene.armed) openScreen(seat, true);
   }
 
-  async function shoot(seat) {
+  async function shoot(seat, point) {
     const w = workerAt(seat);
     if (w.status === 'empty' || firing.has(seat)) return;
     if (w.kind === 'staff') { say('정해진 규칙대로 일하는 직원이라 내보낼 수 없습니다'); return; }
     if (!can('dismiss')) { say('해고 기능이 아직 앱과 연결되지 않았습니다'); return; }
     firing.add(seat);
-    await scene.poof(seat);
+    sound.shot();
+    await scene.poof(seat, point);
     const r = await call('dismiss', w.id);
-    if (r.ok) say(`${w.name} 직원을 내보냈습니다. 새 지원자를 시험에 부릅니다`);
+    if (r.ok) say(`${w.name} 직원의 자리가 비었습니다. 시험을 본 다음 초파리가 들어옵니다`);
     else scene.restore(seat);
     firing.delete(seat);
     if (r.ok) { render(); await hire(seat); }
   }
-  async function hire(seat) { if (workerAt(seat).status === 'empty') await call('startTest', seat); }
+  async function hire(seat) { if (workerAt(seat).status === 'empty' && !workerAt(seat).pending) await call('startTest', seat); }
 
   function show(title, ...body) {
     side.replaceChildren(h('header', {}, h('h3', {}, title), h('button', { type: 'button', 'aria-label': '닫기', onclick: close }, '✕')), ...body.filter(Boolean));
@@ -187,7 +190,7 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
       ...(s.more ?? []).map((l) => h('p', { className: 'bo-more' }, l)),
       w.screen?.source ? h('p', { className: 'bo-sub' }, `출처: ${w.screen.source}`) : null,
       w.screen?.updatedAt ? h('p', { className: 'bo-sub' }, `받은 시각: ${new Date(w.screen.updatedAt).toLocaleTimeString('ko-KR')}`) : null,
-      w.status === 'empty' ? h('button', { type: 'button', className: 'bo-primary', onclick: () => hire(panel.seat) }, '새 지원자 시험 시작') : null);
+      w.status === 'empty' && !w.pending ? h('button', { type: 'button', className: 'bo-primary', onclick: () => hire(panel.seat) }, '새 지원자 시험 시작') : null);
   }
 
   function openBrain(seat) {
@@ -384,11 +387,11 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
     tags.forEach((t, i) => {
       const w = workerAt(i);
       const set = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-      set(t.name, w.status === 'empty' ? '빈자리' : w.name);
+      set(t.name, w.status === 'empty' ? '공석' : w.name);
       const m = w.kind === 'staff' ? { word: w.note ?? '', cls: w.busy ? 'work' : '' } : moods.get(i);
       set(t.role, w.role ?? '');
       set(t.info, w.status === 'working' ? (w.kind === 'staff' ? m.word : m && !Number.isFinite(w.stats?.returnPct) ? '' : pct(w.stats?.returnPct))
-        : w.status === 'testing' ? `시험 중${Number.isFinite(w.testEndsAt) ? ` ${clock(w.testEndsAt - Date.now())}` : ''}` : '');
+        : w.status === 'testing' ? `시험 중${Number.isFinite(w.testEndsAt) ? ` ${clock(w.testEndsAt - Date.now())}` : ''}` : w.pending ?? '');
       t.li.dataset.status = w.status;
       t.li.dataset.mood = w.status === 'working' ? m?.cls ?? '' : '';
       t.li.classList.toggle('staff', w.kind === 'staff');
@@ -419,14 +422,50 @@ export function mountOffice(host, adapter, { plan = PLAN, onpick = () => {} } = 
   render();
   return {
     enter, leave, openRules, open: openWorker,
+    sound,
     // 앱이 판단 과정을 한 자리씩 보여 줄 때 쓰는 것들.
     mood(seat, word, cls = '') { moods.set(seat, { word, cls }); renderClocks(); },
-    speak(seat, text) { talk = { seat }; bubble.replaceChildren(h('b', {}, workerAt(seat).name ?? ''), text); placeLabels(); },
+    speak(seat, text) { sound.word(seat); talk = { seat }; bubble.replaceChildren(h('b', {}, workerAt(seat).name ?? ''), text); placeLabels(); },
     hush() { talk = null; bubble.hidden = true; },
     look(seat) { watched = seat; if (follow && seat !== null) scene.watch(seat); },
     board(b) { lastBoard = b; scene.board(b); },
-    pass: (from, to, vote) => scene.pass(from, to, vote),
+    pass: (from, to, vote) => { sound.pass(vote); scene.pass(from, to, vote); },
     stamp(text, live = false) { stampEl.hidden = !text; stampEl.textContent = text; stampEl.classList.toggle('live', live); },
     destroy() { stop?.(); shape.disconnect(); clearInterval(timer); clearTimeout(toastTimer); scene.dispose(); root.remove(); },
   };
+}
+
+// 소리는 파일 없이 브라우저가 그때그때 만든다. 브라우저 규칙에 따라 화면을 한 번 누른 뒤부터 들린다.
+function makeSound() {
+  let ctx = null;
+  const store = { get: () => { try { return localStorage.getItem('officeSound'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('officeSound', v); } catch { /* 저장을 막은 브라우저 */ } } };
+  const s = { on: store.get() !== 'off', played: [] };
+  const ready = () => {
+    if (!s.on || !globalThis.AudioContext || !(navigator.userActivation?.hasBeenActive ?? true)) return null;
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const env = (g, t, peak, len) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + len); };
+  const noise = (at, len, peak, type, from, to) => {
+    const c = ctx, t = c.currentTime + at, n = Math.ceil(c.sampleRate * len), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = b; f.type = type; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len); env(g, t, peak, len);
+    src.connect(f).connect(g).connect(c.destination); src.start(t); src.stop(t + len);
+  };
+  const tone = (at, len, peak, from, to, type = 'sine') => {
+    const c = ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len); env(g, t, peak, len);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + len);
+  };
+  const play = (name, make) => (...a) => { s.played.push(name); s.played.splice(0, s.played.length - 20); if (ready()) make(...a); };
+  s.turn = (v) => { s.on = v; store.set(v ? 'on' : 'off'); };
+  s.load = play('load', () => { noise(0, 0.04, 0.25, 'highpass', 3000, 1800); noise(0.12, 0.05, 0.3, 'highpass', 2200, 1200); });
+  s.shot = play('shot', () => { noise(0, 0.28, 0.9, 'lowpass', 7000, 300); tone(0, 0.22, 0.7, 170, 42); noise(0.09, 0.3, 0.28, 'bandpass', 900, 260); noise(0.24, 0.5, 0.12, 'lowpass', 900, 160); });
+  s.thud = play('thud', () => { tone(0, 0.2, 0.5, 96, 38); noise(0, 0.12, 0.22, 'lowpass', 500, 120); });
+  s.arrive = play('arrive', () => { tone(0, 0.22, 0.12, 523, 523); tone(0.12, 0.3, 0.12, 784, 784); });
+  s.word = play('word', (seat) => { const f = 250 + (seat * 47) % 260; for (let i = 0; i < 3; i++) tone(i * 0.07, 0.06, 0.035, f * (1 + (i % 2) * 0.12), f, 'triangle'); });
+  s.pass = play('pass', (v) => tone(Math.random() * 0.25, 0.5, 0.02, v > 0 ? 440 : 330, v > 0 ? 880 : 180));
+  return s;
 }

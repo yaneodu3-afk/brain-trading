@@ -31,7 +31,7 @@ const thought = () => (now.r && view ? view.thoughts.find((t) => t.at === now.r.
 // ---- the sixteen that vote ----
 function worker(w, t) {
   if (w.status === 'empty') return w;
-  if (!w.circuit) return { ...w, screen: { title: w.role, lines: ['교육받고 1차 시험을 보는 중', '마치면 자리에 앉아 10분 시험 시작'] } };
+  if (!w.circuit) return { seat: w.seat, key: w.key, role: w.role, status: 'empty', pending: '다음 초파리 시험 중' };      // the desk stays empty until somebody has been taught and examined
   const c = t?.cells[w.key];
   const blank = c && !c.vote && !c.x.some(Boolean);      // nothing to look at: its cells idle and nobody hears it, so no light
   const order = view.workers.map((x) => x.key);

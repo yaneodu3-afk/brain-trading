@@ -60,7 +60,7 @@ function person(i) {
 }
 
 export function screenLines(worker) {
-  if (worker.status === 'empty') return { title: '빈자리', lines: ['새 직원을 기다리는 중'] };
+  if (worker.status === 'empty') return { title: '빈자리', lines: [worker.pending ?? '새 직원을 기다리는 중'] };
   if (!worker.screen) return { title: '화면 데이터 없음', lines: ['앱에서 받은 내용이 없습니다'] };
   return worker.screen;
 }
@@ -410,6 +410,7 @@ export class OfficeScene {
       if (id !== seat.workerId) {
         if (seat.person) { seat.person.gone = true; seat.root.remove(seat.person.g); seat.person.brain?.dispose(); this.free(seat.person.g); }
         seat.person = id === null ? null : this.buildPerson(seat, w);
+        if (seat.workerId === null && id !== null) { this.on.arrive?.(i); this.grow(seat.person); }
         seat.workerId = id;
       }
       seat.worker = w;
@@ -423,6 +424,13 @@ export class OfficeScene {
       const drawn = JSON.stringify([w.status, w.screen]);
       if (drawn !== seat.drawn) { drawMonitor(seat.canvas, w); seat.tex.needsUpdate = true; seat.drawn = drawn; }
     }
+  }
+
+  // 새로 온 직원은 의자에 앉으며 나타난다.
+  grow(p) {
+    if (reduced.matches) return;
+    p.g.position.y = 0.5;
+    this.effects.push({ t: 0, life: 0.7, step: (k) => { const e = 1 - (1 - k) ** 3; p.g.position.y = 0.5 * (1 - e); p.g.scale.setScalar(0.6 + 0.4 * e); }, end: () => { p.g.position.y = 0; p.g.scale.setScalar(1); } });
   }
 
   buildGun() {
@@ -533,7 +541,7 @@ export class OfficeScene {
     if (this.mode === 'overview') { this.on.enter(hit.seat); return; }
     if (this.armed) {
       this.shot(hit.point);
-      if (hit.seat !== undefined && hit.part !== 'monitor') this.on.shoot(hit.seat);
+      if (hit.seat !== undefined && hit.part !== 'monitor') this.on.shoot(hit.seat, hit.point);
       return;
     }
     if (hit.part === 'head' || hit.part === 'body') this.on.head(hit.seat);
@@ -547,35 +555,106 @@ export class OfficeScene {
     this.effects.push({ t: 0, life: 0.13, step: (k) => dart.position.lerpVectors(from, point, k), end: () => { this.scene.remove(dart); this.free(dart); } });
   }
 
-  // 맞은 직원은 의자째 튀어 오르며 색종이로 사라진다.
-  poof(seatIndex) {
+  // 맞은 자리에서 붉은 액체가 튀고, 직원이 의자에서 쓰러진다. 바닥 자국은 잠시 뒤 사라진다.
+  poof(seatIndex, point) {
     const { person: p, root } = this.seats[seatIndex];
     if (!p || reduced.matches) return Promise.resolve();
-    const bits = Array.from({ length: 36 }, (_, i) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.05), new THREE.MeshBasicMaterial({ color: this.shirt(i), side: THREE.DoubleSide }));
-      m.userData.v = new THREE.Vector3(Math.cos(i * 2.4) * (0.6 + (i % 5) * 0.25), 2 + (i % 6) * 0.35, Math.sin(i * 2.4) * (0.6 + (i % 4) * 0.25));
-      m.position.set(0, 1.3, 0.86);
+    const from = point ? root.worldToLocal(point.clone()) : new THREE.Vector3(0, 1.12, 0.72);
+    const side = from.x >= 0 ? -1 : 1;
+    const back = this.camera.getWorldPosition(new THREE.Vector3()).sub(root.localToWorld(from.clone())).setY(0).normalize();
+    const red = new THREE.MeshStandardMaterial({ color: 0xb00d17, roughness: 0.18, metalness: 0.05 });
+    const ball = new THREE.SphereGeometry(1, 7, 5);
+    const flat = new THREE.CircleGeometry(1, 14);
+    const drops = Array.from({ length: 280 }, (_, i) => {
+      const m = new THREE.Mesh(ball, red);
+      const a = i * 2.39996;
+      const push = 0.5 + ((i * 37) % 17) / 9;
+      m.userData.v = new THREE.Vector3(Math.cos(a) * push * 0.75, 0.5 + ((i * 23) % 13) / 5, Math.sin(a) * push * 0.75).addScaledVector(back, i % 3 ? 0.7 : -1.5);
+      const size = 0.0045 + (((i * 13) % 17) / 17) ** 3 * 0.016;
+      m.scale.set(size, size, size);
+      m.userData.size = size;
+      m.userData.v.multiplyScalar(0.55 + ((i * 7) % 10) / 12);
+      m.position.copy(from);
       root.add(m);
       return m;
     });
-    return new Promise((done) => this.effects.push({
-      t: 0, life: 0.9,
+    // 맞은 자리에 남는 얼룩은 몸과 함께 움직인다.
+    const wound = new THREE.Mesh(ball, red);
+    wound.scale.set(0.062, 0.085, 0.04);
+    const up = new THREE.Vector3(0, 1, 0);
+    const along = new THREE.Vector3();
+    wound.position.copy(p.g.worldToLocal(root.localToWorld(from.clone())));
+    p.g.add(wound);
+    // 터지는 순간의 붉은 안개.
+    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: 0xc20f1c, transparent: true, depthWrite: false }));
+    mist.position.copy(from);
+    root.add(mist);
+    this.effects.push({ t: 0, life: 0.55, step: (k) => { mist.scale.setScalar(0.2 + 0.95 * Math.sqrt(k)); mist.material.opacity = 0.95 * (1 - k); }, end: () => { root.remove(mist); mist.material.dispose(); } });
+    const spots = [];
+    if (p.mix) p.mix.timeScale = 0;
+    p.brain?.set({ nodes: [] });
+    this.effects.push({
+      t: 0, life: 1.6,
       step: (k, dt) => {
-        p.g.position.y = k * 1.6;
-        p.g.rotation.y = k * 14;
-        p.g.scale.setScalar(Math.max(0.001, 1 - k));
-        for (const b of bits) { b.userData.v.y -= 5 * dt; b.position.addScaledVector(b.userData.v, dt); b.rotation.x += 9 * dt; b.rotation.y += 7 * dt; }
+        for (const d of drops) {
+          if (!d.visible) continue;
+          d.userData.v.y -= 7 * dt;
+          const z0 = d.position.z;
+          d.position.addScaledVector(d.userData.v, dt);
+          const { x, y, z } = d.position;
+          // 빠를수록 길게 늘어난다.
+          const speed = d.userData.v.length();
+          d.quaternion.setFromUnitVectors(up, along.copy(d.userData.v).divideScalar(speed || 1));
+          d.scale.set(d.userData.size * 0.75, d.userData.size * (1 + speed * 0.75), d.userData.size * 0.75);
+          const desk = Math.abs(x) < 0.98 && Math.abs(z) < 0.46;
+          const onScreen = z0 > -0.23 && z <= -0.23 && Math.abs(x) < 0.55 && Math.abs(y - 1.27) < 0.34;
+          if (onScreen || y < (desk ? 0.8 : 0.02)) {
+            d.visible = false;
+            const spot = new THREE.Mesh(flat, red);
+            const big = d.userData.size * (1.8 + (spots.length % 5) * 0.8);
+            if (onScreen) spot.position.set(x, y, -0.232);
+            else { spot.rotation.x = -Math.PI / 2; spot.position.set(x, (desk ? 0.8 : 0.026) + spots.length * 0.00015, z); }
+            spot.scale.set(big, big * (onScreen ? 1.5 : 0.8), 1);
+            spots.push(spot);
+            root.add(spot);
+          }
+        }
       },
-      end: () => { for (const b of bits) { root.remove(b); this.free(b); } done(); },
+      end: () => {
+        for (const d of drops) root.remove(d);
+        const dry = red.clone();
+        dry.transparent = true;
+        for (const s of spots) s.material = dry;
+        this.effects.push({ t: 0, life: 12, step: (k) => { dry.opacity = Math.min(1, (1 - k) * 2.5); }, end: () => { for (const s of spots) root.remove(s); ball.dispose(); flat.dispose(); red.dispose(); dry.dispose(); } });
+      },
+    });
+    return new Promise((done) => this.effects.push({
+      t: 0, life: 2.3,
+      step: (k) => {
+        const hit = Math.min(1, k * 9);
+        const fall = Math.min(1, Math.max(0, k - 0.1) / 0.4);
+        const e = fall * fall;
+        p.g.rotation.set(0.16 * hit * (1 - e) - 0.25 * e, 0, side * 1.42 * e);
+        p.g.position.set(-side * 0.62 * e, 0.16 * e, 0.86 + 0.25 * e);
+        if (p.brain) p.brain.group.scale.setScalar(0.36 * Math.max(0.001, 1 - k * 2.2));
+        if (fall >= 1 && !p.down) { p.down = true; this.on.thud?.(); }
+        if (k > 0.86) p.g.position.y = 0.16 - (k - 0.86) * 4;
+      },
+      end: done,
     }));
   }
 
   // 교체가 거절되면 직원을 원래 자리로 되돌린다.
   restore(seatIndex) {
-    const g = this.seats[seatIndex].person?.g;
+    const p = this.seats[seatIndex].person;
+    const g = p?.g;
     if (!g) return;
+    p.down = false;
+    if (p.mix) p.mix.timeScale = 1;
+    p.brain?.group.scale.setScalar(0.36);
+    p.show?.();
     g.position.set(0, 0, 0.86);
-    g.rotation.y = 0;
+    g.rotation.set(0, 0, 0);
     g.scale.setScalar(1);
   }
 

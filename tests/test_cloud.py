@@ -365,6 +365,23 @@ class Service(Base):
         said = [json.loads(x)['text'][:2] for x in (self.dir/'alerts.jsonl').read_text().splitlines()]
         self.assertEqual(said, ['문제', '문제', '회복', '회복'])
 
+    def test_one_quiet_coin_does_not_hide_a_dead_feed_and_a_restart_forgets_nothing(self):
+        (self.dir/'heartbeat').write_text(str(T0))
+        put = lambda s, t: self.lab.db.execute('insert into quotes values(?,?,?,1.,?)', (s, t, t, 'open'))
+        put(BTC, T0)
+        put(DOGE, T0-5000)
+        with patch('builtins.print'):
+            bad = watch.turn(self.dir, watch.remembered(self.dir), T0)
+            self.assertEqual(set(bad), {'quiet'})
+            (self.dir/'heartbeat').write_text(str(T0+900))
+            self.assertEqual(set(watch.turn(self.dir, watch.remembered(self.dir), T0+900)), {'feed'})         # another process
+            put(BTC, T0+950)
+            put(DOGE, T0+950)
+            self.assertEqual(watch.turn(self.dir, watch.remembered(self.dir), T0+960), {})
+        said = [json.loads(x)['text'] for x in (self.dir/'alerts.jsonl').read_text().splitlines()]
+        self.assertEqual([x[:2] for x in said], ['문제', '문제', '회복', '회복'])
+        self.assertIn('코인 시세가 들어오지', said[1])
+
     def test_it_has_no_way_to_order(self):
         for f in (ROOT/'cloud').glob('*.py'):
             text = f.read_text(encoding='utf-8').lower()

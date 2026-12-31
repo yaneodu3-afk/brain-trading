@@ -31,7 +31,7 @@ def look(folder, now, port=None):
         if not rows or len(old) == len(rows):
             bad['feed'] = '코인 시세가 들어오지 않습니다.'
         elif old:
-            bad['feed'] = '시세가 멈춘 코인: '+', '.join(old)
+            bad['quiet'] = '시세가 멈춘 코인이 있습니다.'         # its own name: one quiet coin must not hide that everything went silent
     except sqlite3.Error:
         bad['db'] = '연구 기록을 열지 못했습니다.'
     if port:
@@ -62,11 +62,24 @@ def turn(folder, before, now, port=None, hook=''):
         tell(folder, '문제: '+bad[k], now, hook)
     for k in before.keys()-bad.keys():
         tell(folder, '회복: '+before[k], now, hook)
+    if bad != before:
+        tmp = Path(folder)/'watch.tmp'
+        tmp.write_text(json.dumps(bad, ensure_ascii=False), encoding='utf-8')
+        os.replace(tmp, Path(folder)/'watch.json')
     return bad
 
 
+def remembered(folder):
+    """What was already told before this process started, so a restart neither repeats a problem nor forgets to say it is over."""
+    try:
+        d = json.loads((Path(folder)/'watch.json').read_text(encoding='utf-8'))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 if __name__ == '__main__':
-    folder, seen = sys.argv[1], {}
+    folder, seen = sys.argv[1], remembered(sys.argv[1])
     while True:
         seen = turn(folder, seen, time.time(), int(os.getenv('APP_PORT', '0')) or None, os.getenv('ALERT_URL', ''))
         if '--once' in sys.argv:

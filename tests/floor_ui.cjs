@@ -6,6 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    const p=await browser.newPage({viewport:{width:1280,height:950}});p.setDefaultTimeout(8000);
    p.on('pageerror',e=>issues.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/400/.test(m.text()))issues.push(m.text())});
    p.on('request',r=>{if(!r.url().startsWith(root+'/')&&!r.url().startsWith('data:'))issues.push('external '+r.url())});
+   await p.addInitScript(()=>{window.heard=0;const f=AudioContext.prototype.createBufferSource,o=AudioContext.prototype.createOscillator;AudioContext.prototype.createBufferSource=function(){window.heard++;return f.call(this)};AudioContext.prototype.createOscillator=function(){window.heard++;return o.call(this)}});
    const btn=n=>p.getByRole('button',{name:n,exact:true}),tag=i=>p.locator('.bo-tag').nth(i),said=t=>p.locator('.bo-toast.on',{hasText:t}).waitFor(),head=t=>p.getByRole('heading',{name:t});
    await p.goto(root+'/cash');await tag(23).waitFor();await p.locator('.bo-notice',{hasText:'실제 매매는 꺼져'}).waitFor();
    assert.equal(await p.locator('.room,.bug').count(),0,'the flat room is gone');assert.equal(await p.locator('#crew canvas[data-engine]').count(),1);
@@ -41,14 +42,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    // The check: off, saved, off again.
    assert.match(await p.innerText('.bo-review'),/점검 꺼짐/);await btn('성과 점검 설정').click();await p.locator('input[name=everyMinutes]').fill('30');await btn('저장').click();await said('점검 기준을 저장했습니다');
    await p.locator('.bo-review',{hasText:/다음 점검까지 (30:00|29:)/}).waitFor();await btn('성과 점검 설정').click();await btn('점검 끄기').click();await p.locator('.bo-review',{hasText:'점검 꺼짐'}).waitFor();
-   // Sent away: a real applicant is taught, sits for its trial, then works.
-   await tag(5).locator('button').click();await btn('총 꺼내기').click();await tag(5).locator('button').click();await p.locator('.bo-tag[data-status=testing]',{hasText:'새 지원자'}).waitFor();
+   // Shot: a sound, red drops, the fall, then nobody. The desk stays empty until a fly has been taught and examined; that one sits for its trial, then works.
+   await tag(5).locator('button').click();await btn('총 꺼내기').click();const before=await p.evaluate(()=>window.heard);const view=await p.locator('#office canvas,.camera3d canvas').first().boundingBox();
+   const spot=await p.evaluate(()=>{const t=document.querySelectorAll('.bo-tag')[5].getBoundingClientRect(),v=document.querySelector('.bo-view').getBoundingClientRect();return[t.left+t.width/2,Math.min(v.bottom-20,t.bottom+(v.bottom-t.bottom)*.62)]});
+   await p.waitForTimeout(1500);await p.mouse.click(...spot);await p.waitForTimeout(60);if(await p.evaluate(()=>window.heard)<before+4)await tag(5).locator('button').click();await p.waitForTimeout(90);await shot(p,'floor-hit');await p.waitForTimeout(350);await shot(p,'floor-fall');
+   assert(await p.evaluate(()=>window.heard)>=before+4,'the shot is heard');await said('자리가 비었습니다');await p.locator('.bo-tag').nth(5).and(p.locator('[data-status=empty]')).waitFor({state:'attached'});await shot(p,'floor-vacant');
+   await p.locator('.bo-tag[data-status=empty]',{hasText:'다음 초파리 시험 중'}).waitFor({state:'attached'});
    await p.waitForFunction(()=>/시험 중 0:0\d/.test(document.querySelectorAll('.bo-tag')[5].innerText),null,{timeout:40000});await shot(p,'floor-trial');
-   await p.locator('.bo-tag').nth(5).and(p.locator('[data-status=working]')).waitFor({state:'attached',timeout:20000});assert.doesNotMatch(await tag(5).locator('b').textContent(),/바람|새 지원자/);
+   await p.locator('.bo-tag').nth(5).and(p.locator('[data-status=working]')).waitFor({state:'attached',timeout:20000});assert.doesNotMatch(await tag(5).locator('b').textContent(),/바람|공석/);
+   await btn('소리 끄기').click();await btn('소리 켜기').waitFor();
    await btn('총 넣기').click();await btn('위에서 보기').click();
    }
    assert.deepEqual(issues,[]);
-   console.log('PASS • Office: in the place of the flat room, sixteen voters and eight desks by rule, speech, '+[look&&'following camera, lights equal the computed numbers, four widths',touch&&'one line saved, no made-up AI answer, own records, check on and off, dismissal to trial to work'].filter(Boolean).join(', ')+', no outside request, no order');
+   console.log('PASS • Office: in the place of the flat room, sixteen voters and eight desks by rule, speech, '+[look&&'following camera, lights equal the computed numbers, four widths',touch&&'one line saved, no made-up AI answer, own records, check on and off, shot, fall, vacancy, trial and work, sound on and off'].filter(Boolean).join(', ')+', no outside request, no order');
  }catch(e){console.error(issues.slice(0,4).join('\n'));if(process.env.SNAP)await browser.contexts()[0]?.pages()[0]?.screenshot({path:process.env.SNAP+'failed.png'});throw e}
  finally{await browser.close()}
 })().catch(e=>{console.error(String(e.stack||e).slice(0,1300));process.exitCode=1});
